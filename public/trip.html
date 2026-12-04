@@ -89,7 +89,7 @@ const page=()=>{
     <div class="dcol" style="grid-column:1/-1"><h3>The week at a glance</h3>${PCAL.html(t)}</div>
     <div class="dcol" style="grid-column:1/-1"><h3>Where should we eat?</h3><ol class="food big-list" id="list"></ol><p class="status" id="st" aria-live="polite"></p></div>
   </div></div></section>
-  <footer class="band"><div class="wrap">Shared by Luke · votes update live for everyone with the passcode.</div></footer>`;
+  <footer class="band"><div class="wrap">Shared by Luke · vote counts refresh every few minutes and whenever you come back to this page.</div></footer>`;
   document.getElementById("chg").addEventListener("click",()=>askName(true));
   drawMap();renderList();
   PCAL.wire(document.querySelector(".cal"),t,i=>{const r=planRefs.get(i);if(r){document.querySelector(".mapband").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>r.openPopup(),400)}});
