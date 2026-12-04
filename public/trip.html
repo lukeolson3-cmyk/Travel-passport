@@ -94,7 +94,7 @@ const page=()=>{
   drawMap();renderList();
   PCAL.wire(document.querySelector(".cal"),t,i=>{const r=planRefs.get(i);if(r){document.querySelector(".mapband").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>r.openPopup(),400)}});
   document.getElementById("list").addEventListener("click",onVote);
-  setInterval(refresh,20000);
+  setInterval(refresh,180000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 };
 
