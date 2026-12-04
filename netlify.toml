@@ -1,0 +1,14 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# Group trip pages (one line per shared trip)
+[[redirects]]
+  from = "/naples"
+  to = "/trip.html"
+  status = 200
+
+[[headers]]
+  for = "/trip.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"

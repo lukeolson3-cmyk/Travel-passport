@@ -1,0 +1,12 @@
+{
+  "name": "travel-passport",
+  "private": true,
+  "type": "module",
+  "description": "Luke's travel passport: trips on a map, with restaurant voting for group trips.",
+  "scripts": {
+    "test": "node test/votes.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0"
+  }
+}

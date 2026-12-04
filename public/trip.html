@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group trip</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main id="app"></main>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/trips.js"></script>
+<script src="/map.js"></script>
+<script>
+{
+const {TRIPS}=window.PASSPORT;
+const {ll,numIcon,houseIcon,esc,mapsUrl}=PMAP;
+const app=document.getElementById("app");
+const path=location.pathname.replace(/\/+$/,"")||"/";
+const t=TRIPS.find(x=>x.share&&(x.share.path===path||new URLSearchParams(location.search).get("trip")===x.id));
+if(!t){app.innerHTML=`<div class="gate"><p>This trip page doesn't exist. <a href="/">See all trips</a></p></div>`;throw new Error("no trip")}
+document.title=t.share.title;
+document.documentElement.style.setProperty("--c",t.c);
+
+const K=k=>`passport.${t.id}.${k}`;
+const store={get:k=>{try{return localStorage.getItem(K(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(K(k),v)}catch(e){}},del:k=>{try{localStorage.removeItem(K(k))}catch(e){}}};
+let code=store.get("code")||"",name=store.get("name")||"";
+let voter=store.get("voter");
+if(!voter){voter=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));store.set("voter",voter)}
+let votes={};
+
+const api=async(method,body)=>{
+  const r=await fetch(`/api/votes?trip=${t.id}`,{method,headers:{"x-passcode":code,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||"Something went wrong");e.status=r.status;throw e}
+  return j;
+};
+
+/* step 1: passcode */
+const gate=(msg)=>{
+  app.innerHTML=`<div class="gate"><form id="f" autocomplete="off">
+    <h1>${esc(t.share.title)}</h1>
+    <p class="sub" style="margin:0">Enter the trip passcode Luke sent you.</p>
+    <label for="pc">Passcode</label><input id="pc" name="pc" autocapitalize="none" spellcheck="false" required>
+    <p class="err" id="err" role="alert">${esc(msg||"")}</p>
+    <button class="go" type="submit">Open trip</button></form></div>`;
+  const f=document.getElementById("f"),inp=document.getElementById("pc");inp.focus();
+  f.addEventListener("submit",async e=>{e.preventDefault();code=inp.value.trim();
+    try{votes=(await api("GET")).votes;store.set("code",code);askName()}
+    catch(err){document.getElementById("err").textContent=err.status===401?"That passcode didn't work. Check the text from Luke and try again.":err.message}});
+};
+
+/* step 2: first name */
+const askName=(changing)=>{
+  if(name&&!changing)return page();
+  app.innerHTML=`<div class="gate"><form id="f" autocomplete="off">
+    <h1>${changing?"Change your name":"Who's voting?"}</h1>
+    <p class="sub" style="margin:0">Your first name shows next to your votes so everyone knows who wants what.</p>
+    <label for="nm">First name</label><input id="nm" maxlength="30" value="${esc(name)}" required>
+    <button class="go" type="submit">${changing?"Save":"Continue"}</button></form></div>`;
+  const f=document.getElementById("f"),inp=document.getElementById("nm");inp.focus();
+  f.addEventListener("submit",async e=>{e.preventDefault();const v=inp.value.trim().slice(0,30);if(!v)return;
+    const old=name;name=v;store.set("name",name);
+    if(changing&&old!==name){ // move my existing votes to the new name
+      for(const [place,list] of Object.entries(votes))if(list.some(x=>x.voter===voter)){try{votes=(await api("POST",{place,voter,name,on:true})).votes}catch(e){}}
+    }
+    page()});
+};
+
+/* step 3: the page */
+let map,refs=new Map();
+const page=()=>{
+  const food=t.food||[],plan=t.plan||[];
+  app.innerHTML=`
+  <header class="band"><div class="wrap"><div class="top"><div>
+    <h1>${esc(t.share.title)}</h1><p class="sub">${esc(t.share.blurb||"")}</p>
+    <p class="me">Voting as <b>${esc(name)}</b> · <button type="button" id="chg">change name</button></p>
+  </div></div></div></header>
+  <section class="band mapband" aria-label="Map of restaurants"><div class="fig" id="fig"><div id="map" role="region" aria-label="Map of the house and restaurants"></div></div></section>
+  <section class="band"><div class="wrap"><div class="dgrid" style="--c:${t.c}">
+    <div class="dcol" style="grid-column:1/-1"><h3>Where should we eat?</h3><ol class="food big-list" id="list"></ol><p class="status" id="st" aria-live="polite"></p></div>
+    ${plan.length?`<div class="dcol"><h3>Plans</h3><ol class="days">${plan.map(p=>`<li><b>${esc(p.day)}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ol></div>`:""}
+  </div></div></section>
+  <footer class="band"><div class="wrap">Shared by Luke · votes update live for everyone with the passcode.</div></footer>`;
+  document.getElementById("chg").addEventListener("click",()=>askName(true));
+  drawMap();renderList();
+  document.getElementById("list").addEventListener("click",onVote);
+  setInterval(refresh,20000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+};
+
+const drawMap=()=>{
+  map=PMAP.create(document.getElementById("map"));
+  const pts=[];
+  (t.food||[]).forEach((f,i)=>{if(!f.ll)return;pts.push(ll(f.ll));
+    const m=L.marker(ll(f.ll),{icon:numIcon(i+1,t.c),title:f.name,riseOnHover:true})
+      .bindPopup(()=>`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}<br><span>👍 ${(votes[f.id]||[]).length} · </span><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener">Google Maps</a>`).addTo(map);
+    refs.set(f.id,m)});
+  if(t.stayPin){pts.push(ll(t.stayPin.ll));L.marker(ll(t.stayPin.ll),{icon:houseIcon(),title:t.stayPin.name,zIndexOffset:1000}).bindTooltip(`${esc(t.stayPin.name)}<small>${esc(t.stayPin.sub||"")}</small>`,{permanent:true,direction:"left",className:"lbl",offset:[-16,0]}).addTo(map)}
+  const small=document.getElementById("fig").clientWidth<560;
+  map.fitBounds(L.latLngBounds(pts),{padding:small?[24,24]:[50,50],maxZoom:14});
+  new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById("fig"));
+};
+
+const renderList=()=>{
+  const food=t.food||[];
+  const top=Math.max(0,...food.map(f=>(votes[f.id]||[]).length));
+  document.getElementById("list").innerHTML=food.map((f,i)=>{
+    const vs=votes[f.id]||[],mine=vs.some(x=>x.voter===voter),n=vs.length;
+    const names=(mine?["You"]:[]).concat(vs.filter(x=>x.voter!==voter).map(x=>x.name));
+    const who=names.length?(names.length<=3?names.join(", "):`${names.slice(0,2).join(", ")} +${names.length-2}`):"";
+    return `<li data-id="${f.id}"><i class="num">${f.ll?i+1:"•"}</i>
+      <div><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b></a>${n>=2&&n===top?`<span class="fav">Group favorite</span>`:""}${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.note?`<small>${esc(f.note)}</small>`:""}</div>
+      <div class="vote"><button type="button" class="vbtn" data-id="${f.id}" aria-pressed="${mine}" aria-label="${mine?"Remove your vote for":"Vote for"} ${esc(f.name)}, ${n} ${n===1?"vote":"votes"}">👍 <span>${n}</span></button>${who?`<span class="who">${esc(who)}</span>`:""}</div></li>`}).join("");
+  document.querySelectorAll("#list li").forEach(li=>{const m=refs.get(li.dataset.id);
+    li.addEventListener("mouseenter",()=>m?.getElement()?.classList.add("hi"));
+    li.addEventListener("mouseleave",()=>m?.getElement()?.classList.remove("hi"))});
+};
+
+const setStatus=s=>{const el=document.getElementById("st");if(el)el.textContent=s};
+const onVote=async e=>{
+  const b=e.target.closest(".vbtn");if(!b)return;
+  const place=b.dataset.id,on=b.getAttribute("aria-pressed")!=="true";
+  // update right away, then confirm with the server
+  const prev=JSON.parse(JSON.stringify(votes));
+  votes[place]=(votes[place]||[]).filter(x=>x.voter!==voter);if(on)votes[place].push({voter,name});
+  renderList();setStatus("");
+  try{votes=(await api("POST",{place,voter,name,on})).votes;renderList()}
+  catch(err){votes=prev;renderList();if(err.status===401){store.del("code");gate("The passcode changed. Enter the new one.")}else setStatus("Couldn't save that vote. Check your connection and try again.")}
+};
+const refresh=async()=>{if(document.hidden)return;try{votes=(await api("GET")).votes;renderList()}catch(e){if(e.status===401){store.del("code");gate("The passcode changed. Enter the new one.")}}};
+
+/* start */
+if(code)api("GET").then(j=>{votes=j.votes;askName()}).catch(e=>{if(e.status===401){store.del("code");gate()}else gate(e.message)});
+else gate();
+}
+</script>
+</body>
+</html>

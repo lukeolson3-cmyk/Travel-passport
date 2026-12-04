@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luke's Travel Passport</title>
+<meta name="description" content="Where Luke is headed next, on a map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Luke's travel passport</h1>
+        <p class="sub" id="sub"></p>
+        <div class="seg" role="group" aria-label="Which trips"><button type="button" data-v="up" aria-pressed="true">Upcoming</button><button type="button" data-v="2026" aria-pressed="false">2026</button></div>
+      </div>
+      <div class="next" id="next" aria-live="polite"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<section class="band mapband" aria-label="Map of trips">
+  <div class="fig" id="fig"><div id="map" role="region" aria-label="Map of routes from Minneapolis"></div></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="band detail" id="detail" hidden aria-live="polite"><div class="wrap"></div></section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="th">Trips</h2>
+    <div class="trips" id="trips"></div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/trips.js"></script>
+<script src="/map.js"></script>
+<script>
+{
+const {AP,TRIPS,PAST,updated}=window.PASSPORT;
+const {ll,arc,numIcon,houseIcon,dotIcon,esc,mapsUrl}=PMAP;
+document.getElementById("foot").textContent=`Updated ${updated}. Times are local to each airport.`;
+
+const WK=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const d=s=>new Date(s+"T12:00:00");
+const fmtD=s=>{const x=d(s);return `${WK[x.getDay()]} ${MO[x.getMonth()]} ${x.getDate()}`};
+const DAY=864e5;
+const today=new Date();today.setHours(12,0,0,0);
+const RAMP=["#4cc9f0","#7ee081","#ffd166","#ff8fc0","#ff6a4d"];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const ramp=t=>{t=Math.max(0,Math.min(1,t));const n=RAMP.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return "#"+a.map((v,k)=>Math.round(v+(b[k]-v)*f).toString(16).padStart(2,"0")).join("")};
+const doy=s=>(d(s)-d("2026-01-01"))/DAY/365;
+PAST.forEach(t=>{t.past=true;t.c=ramp(doy(t.start));t.legs=t.f.map(([dt,a,b])=>[fmtD(dt),`${a} → ${b}`,"",""]);t.segs=t.f.map(x=>[x[1],x[2]])});
+TRIPS.forEach(t=>{t.segs=[["MSP",t.to],[t.to,"MSP"]]});
+const ALL=PAST.concat(TRIPS);
+let view="up",sel=null;
+const vis=()=>view==="up"?TRIPS:ALL.filter(t=>t.start.startsWith("2026"));
+const byId=id=>ALL.find(t=>t.id===id);
+const status=t=>{const s=d(t.start),e=d(t.end);if(today<s)return"up";if(today<=e)return"now";return"past"};
+const until=t=>Math.round((d(t.start)-today)/DAY);
+const fmtUntil=n=>n===0?"Today":n===1?"Tomorrow":n<14?`In ${n} days`:n<60?`In ${Math.round(n/7)} weeks`:`In ${Math.round(n/30)} months`;
+const R=3958.8,rad=x=>x*Math.PI/180;
+const miles=(a,b)=>{const[l1,p1]=a.map(rad),[l2,p2]=b.map(rad);return Math.round(2*R*Math.asin(Math.sqrt(Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin((l2-l1)/2)**2)))};
+const tripMi=t=>t.segs.reduce((s,[a,b])=>s+miles(AP[a].ll,AP[b].ll),0);
+const nightsOf=t=>Math.round((d(t.end)-d(t.start))/DAY);
+
+/* stats */
+const renderStats=()=>{
+  const V=vis(),segs=V.flatMap(t=>t.segs);
+  const ap=new Set(segs.flat());V.forEach(t=>ap.add(t.to));ap.add("MSP");
+  const totMi=V.reduce((s,t)=>s+tripMi(t),0),nights=V.reduce((s,t)=>s+nightsOf(t),0);
+  const ctry=new Set([...ap].map(k=>AP[k].cc)).size,done=V.filter(t=>status(t)==="past").length;
+  const stats=[[V.length,"Trips"],[segs.length,"Flights"],[totMi.toLocaleString(),"Miles flown"],[ap.size,"Airports"],[ctry,ctry===1?"Country":"Countries"],[nights,"Nights away"]];
+  document.getElementById("stats").innerHTML=stats.map(([v,k])=>`<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
+  document.getElementById("sub").textContent=view==="up"?`Winter 2026–27 · ${TRIPS.length} trips out of Minneapolis`:`2026 · ${done} trips taken, ${V.length-done} still to go`;
+  document.getElementById("th").textContent=view==="up"?"Trips":"2026, month by month";
+};
+
+/* next trip chip */
+const nx=TRIPS.find(t=>status(t)==="now")||TRIPS.find(t=>status(t)==="up");
+const nextEl=document.getElementById("next");
+if(nx){const n=status(nx)==="now";nextEl.style.color=nx.c;nextEl.innerHTML=`<span class="dot"></span><span><b>${n?"Traveling now":"Next trip · "+fmtUntil(until(nx))}</b><strong style="color:var(--ink)">${esc(nx.name)}</strong></span>`}
+else nextEl.style.display="none";
+
+/* trip cards */
+const tripsEl=document.getElementById("trips");
+const renderCards=()=>{
+  tripsEl.innerHTML=vis().map(t=>{
+    const st=status(t),a=AP[t.to],nn=nightsOf(t);
+    const tag=st==="past"?(t.past?MO[d(t.start).getMonth()]:"Done"):st==="now"?"Traveling now":fmtUntil(until(t));
+    const via=t.segs.length>2?`<em>via ${[...new Set(t.segs.map(x=>x[1]))].filter(k=>k!=="MSP"&&k!==t.to).join(", ")}</em>`:"";
+    const more=(t.plan||[]).length||(t.food||[]).length;
+    return `<article class="pass ${st==="past"?"past":""}" style="--c:${t.c}" data-id="${t.id}" tabindex="0" aria-label="${esc(t.name)}">
+      <div class="ph"><div><h3>${esc(t.name)}</h3><div class="when">${t.legs[0][0]} – ${fmtD(t.end)} · ${nn} ${nn===1?"night":"nights"}${t.with?" · "+esc(t.with):""}</div></div><span class="tag">${tag}</span></div>
+      <div class="route-row"><div class="big">MSP<small>Minneapolis</small></div><div class="track">${via}</div><div class="big r">${t.to}<small>${esc(a.c)}</small></div></div>
+      <div class="perf"></div>
+      <div class="legs">${t.legs.map(l=>`<div class="leg"><span class="d">${l[0].replace(/^\w+ /,"")}</span><span>${l[1]}<span class="f">${l[3]}</span></span><span class="t">${l[2]}</span></div>`).join("")}</div>
+      <div class="extra">${t.stay?`<span>Stay <b>${esc(t.stay)}</b></span>`:""}${t.car?`<span>Car <b>${esc(t.car)}</b></span>`:""}${t.drive?`<span>Drive <b>${t.to} ⇄ ${esc(t.drive.to)}</b></span>`:""}<span>${tripMi(t).toLocaleString()} mi flown</span><span class="open">${more?"See plans":t.past?"Show route":"Open trip"} →</span></div>
+    </article>`}).join("");
+};
+
+/* legend */
+const legEl=document.getElementById("legend");
+const allBtn=document.createElement("button");allBtn.type="button";allBtn.className="allbtn";allBtn.textContent="All trips";allBtn.hidden=true;
+const renderLegend=()=>{
+  legEl.innerHTML=view==="up"?TRIPS.map(t=>`<button type="button" data-id="${t.id}" aria-pressed="false" style="color:${t.c}"><i style="background:${t.c}"></i><span style="color:var(--ink)">${t.to}</span></button>`).join("")
+    :`<div class="ramp"><span>Jan</span><i style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(ramp).join(",")})"></i><span>Dec</span></div>`;
+  legEl.prepend(allBtn);
+};
+
+/* map */
+const fig=document.getElementById("fig");
+const map=PMAP.create(document.getElementById("map"));
+const routes=L.layerGroup().addTo(map),apts=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);
+const pinRefs=new Map();
+const drawRoutes=()=>{
+  routes.clearLayers();apts.clearLayers();
+  const V=vis(),used=new Map([["MSP",[]]]);
+  V.forEach(t=>{
+    const seen=new Set();
+    t.segs.forEach(([A,B])=>{const key=[A,B].sort().join();if(seen.has(key))return;seen.add(key);
+      if(Math.abs(AP[A].ll[0]-AP[B].ll[0])<1&&Math.abs(AP[A].ll[1]-AP[B].ll[1])<1)return;
+      const [p,q]=A==="MSP"||B!=="MSP"?[A,B]:[B,A];
+      const pts=arc(AP[p].ll,AP[q].ll);
+      L.polyline(pts,{color:t.c,weight:10,opacity:.18,className:`glow t-${t.id}`,interactive:false}).addTo(routes);
+      L.polyline(pts,{color:t.c,weight:2.5,opacity:1,className:`route t-${t.id}`}).on("click",()=>pick(t.id)).addTo(routes);
+    });
+    if(t.drive&&!t.past){
+      L.polyline([ll(AP[t.to].ll),ll(t.drive.ll)],{color:t.c,weight:3,dashArray:"1 8",lineCap:"round",className:`route t-${t.id}`,interactive:false}).addTo(routes);
+      L.marker(ll(t.drive.ll),{icon:dotIcon(t.c),keyboard:false}).bindTooltip(esc(t.drive.to),{permanent:view==="up",direction:"left",className:"lbl",offset:[-8,0]}).addTo(apts);
+    }
+    new Set([...t.segs.flat(),t.to]).forEach(k=>{if(k==="MSP")return;if(!used.has(k))used.set(k,[]);used.get(k).push(t)});
+  });
+  [...used.keys()].forEach(k=>{
+    const a=AP[k],ts=used.get(k),t=ts.find(x=>x.to===k)||ts[0],hm=k==="MSP";
+    const m=L.marker(ll(a.ll),{icon:dotIcon(hm?"#fff":t.c,hm),title:`${k} · ${a.c}`,keyboard:false});
+    m.bindTooltip(`${k}${view==="up"?`<small>${hm?"Home":esc(a.c)}</small>`:""}`,{permanent:true,direction:"right",className:"lbl",offset:[8,0]});
+    if(!hm)m.on("click",()=>pick((ts.find(x=>x.to===k)||ts[0]).id));
+    m.addTo(apts);
+  });
+  paint();
+};
+const pinPts=t=>(t.food||[]).concat(t.plan||[]).filter(x=>x.ll).map(x=>ll(x.ll));
+const drawPins=()=>{
+  pins.clearLayers();pinRefs.clear();
+  const t=byId(sel);if(!t||t.past)return;
+  (t.food||[]).forEach((f,i)=>{if(!f.ll)return;
+    const m=L.marker(ll(f.ll),{icon:numIcon(i+1,t.c),title:f.name,riseOnHover:true})
+      .bindPopup(`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.rating!=null?`<span> · ★ ${f.rating}/10</span>`:""}<br><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener">Open in Google Maps</a>`)
+      .addTo(pins);pinRefs.set("f"+i,m)});
+  (t.plan||[]).forEach((p,i)=>{if(!p.ll)return;
+    const m=L.marker(ll(p.ll),{icon:numIcon(String.fromCharCode(65+i),"#fff"),title:p.title}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(pins);pinRefs.set("p"+i,m)});
+  if(t.stayPin)L.marker(ll(t.stayPin.ll),{icon:houseIcon(),title:t.stayPin.name,zIndexOffset:1000}).bindTooltip(`${esc(t.stayPin.name)}<small>${esc(t.stayPin.sub||"")}</small>`,{permanent:true,direction:"left",className:"lbl",offset:[-16,0]}).addTo(pins);
+};
+const overBounds=()=>{const pts=[ll(AP.MSP.ll)];vis().forEach(t=>t.segs.flat().concat(t.to).forEach(k=>pts.push(ll(AP[k].ll))));return L.latLngBounds(pts)};
+const tripBounds=t=>{
+  const home=ll(AP.MSP.ll);
+  if(t.past)return L.latLngBounds([home,...t.segs.flat().map(k=>ll(AP[k].ll))]);
+  const pp=pinPts(t);
+  if(pp.length)return L.latLngBounds(pp.concat(t.stayPin?[ll(t.stayPin.ll)]:[]));
+  return L.latLngBounds([ll(AP[t.to].ll)].concat(t.drive?[ll(t.drive.ll)]:[]));
+};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const frame=()=>{
+  const t=byId(sel),small=fig.clientWidth<560;
+  const b=t?tripBounds(t):overBounds();
+  const pad=small?[24,24]:[60,60];
+  const opts={padding:pad,maxZoom:t&&!t.past?(pinPts(t).length?14:9):6,animate:!reduce,duration:.9};
+  if(reduce)map.fitBounds(b,opts);else map.flyToBounds(b,opts);
+};
+const paint=()=>{
+  const c=map.getContainer();c.classList.toggle("fade-on",!!sel);
+  c.querySelectorAll(".route,.glow").forEach(p=>p.classList.toggle("on",!!sel&&p.classList.contains("t-"+sel)));
+  legEl.querySelectorAll("button[data-id]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
+  tripsEl.querySelectorAll(".pass").forEach(c=>c.classList.toggle("sel",c.dataset.id===sel));
+  allBtn.hidden=!sel;
+};
+
+/* detail panel */
+const detEl=document.getElementById("detail");
+const renderDetail=()=>{
+  const t=byId(sel);
+  if(!t){detEl.hidden=true;return}
+  detEl.hidden=false;detEl.style.setProperty("--c",t.c);
+  const w=detEl.querySelector(".wrap");
+  if(t.past){
+    w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${fmtD(t.start)} – ${fmtD(t.end)} · ${nightsOf(t)} nights · ${tripMi(t).toLocaleString()} miles flown</p></div><div class="acts"><button type="button" class="back" id="back">All 2026 trips</button></div></div>
+    <div class="dgrid"><div class="dcol"><h3>Flights</h3><ol class="days">${t.legs.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join("")}</ol></div>
+    <div class="dcol"><h3>Stay & car</h3>${t.stay||t.car?`<ol class="days">${t.stay?`<li><b>Stay</b><span>${esc(t.stay)}</span></li>`:""}${t.car?`<li><b>Car</b><span>${esc(t.car)}</span></li>`:""}</ol>`:`<p class="empty">Nothing else on record.</p>`}</div></div>`;
+  }else{
+    const plan=t.plan||[],food=t.food||[];
+    w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${t.legs[0][0]} – ${t.legs[1][0]}${t.with?" · "+esc(t.with):""} · Stay: ${esc(t.stay)}${t.drive?` · Drive ${t.to} ⇄ ${esc(t.drive.to)}`:""}</p></div>
+      <div class="acts">${t.share?`<a class="back sharebtn" href="${t.share.path}">Group page with voting →</a>`:""}<button type="button" class="back" id="back">All trips</button></div></div>
+      <div class="dgrid">
+        <div class="dcol"><h3>Itinerary</h3>${plan.length?`<ol class="days">${plan.map((p,i)=>`<li data-k="p${i}"><b>${p.ll?String.fromCharCode(65+i)+" · ":""}${esc(p.day)}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ol>`:`<p class="empty">No itinerary added yet.</p>`}</div>
+        <div class="dcol"><h3>Food & drink</h3>${food.length?`<ol class="food">${food.map((f,i)=>`<li data-k="f${i}"><i class="num">${f.ll?i+1:"•"}</i><div><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b></a>${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.rating!=null?`<span>★ ${f.rating}/10</span>`:""}${f.note?`<small>${esc(f.note)}</small>`:""}</div></li>`).join("")}</ol>`:`<p class="empty">No spots added yet.</p>`}</div>
+      </div>`;
+    w.querySelectorAll("li[data-k]").forEach(li=>{const k=li.dataset.k;
+      li.addEventListener("mouseenter",()=>pinRefs.get(k)?.getElement()?.classList.add("hi"));
+      li.addEventListener("mouseleave",()=>pinRefs.get(k)?.getElement()?.classList.remove("hi"));
+      li.addEventListener("click",e=>{if(e.target.closest("a"))return;const m=pinRefs.get(k);if(m){m.openPopup();document.querySelector(".mapband").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}})});
+  }
+  document.getElementById("back").addEventListener("click",()=>select(null));
+};
+
+const select=(id,scroll)=>{
+  sel=id;renderDetail();drawPins();paint();frame();
+  try{history.replaceState(null,"",sel?"#"+sel:view==="2026"?"#2026":location.pathname)}catch(e){}
+  if(scroll&&sel)document.querySelector(".mapband").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+};
+const pick=(id,scroll)=>select(sel===id?null:id,scroll);
+legEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b===allBtn)select(null);else if(b.dataset.id)pick(b.dataset.id)});
+tripsEl.addEventListener("click",e=>{const c=e.target.closest(".pass");if(c)pick(c.dataset.id,true)});
+tripsEl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".pass");if(c){e.preventDefault();pick(c.dataset.id,true)}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel)select(null)});
+const segEl=document.querySelector(".seg");
+const setView=(v,keep)=>{view=v;segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));document.body.classList.toggle("yr",v==="2026");
+  if(!keep)sel=null;renderStats();renderCards();renderLegend();renderDetail();drawRoutes();drawPins();frame();
+  if(!keep)try{history.replaceState(null,"",v==="2026"?"#2026":location.pathname)}catch(e){}};
+segEl.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.v!==view)setView(b.dataset.v)});
+
+const h0=location.hash.slice(1),t0=byId(h0);
+if(h0==="2026"||(t0&&t0.past))view="2026";if(t0)sel=h0;
+document.body.classList.toggle("yr",view==="2026");segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+renderStats();renderCards();renderLegend();renderDetail();drawRoutes();drawPins();
+map.fitBounds(sel?tripBounds(byId(sel)):overBounds(),{padding:fig.clientWidth<560?[24,24]:[60,60],maxZoom:sel&&!byId(sel).past?14:6});
+new ResizeObserver(()=>map.invalidateSize()).observe(fig);
+}
+</script>
+</body>
+</html>
