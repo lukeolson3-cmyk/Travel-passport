@@ -77,7 +77,7 @@ const askName=(changing)=>{
 /* week at a glance: one column per day of the trip, confirmed plans only */
 const WKD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const tod=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
-const tmin=s=>{const m=/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(s||"");if(m)return (+m[1]%12+(m[3].toUpperCase()==="PM"?12:0))*60+ +m[2];
+const tmin=s=>{const m=/^(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(s||"");if(m)return (+m[1]%12+(m[3].toUpperCase()==="PM"?12:0))*60+ +m[2];
   return {morning:540,lunch:720,afternoon:900,evening:1140,dinner:1140,night:1260}[String(s||"").toLowerCase()]??1439};
 const weekHTML=()=>{
   const days=[];for(let d=new Date(t.start+"T12:00:00");d<=new Date(t.end+"T12:00:00");d.setDate(d.getDate()+1))

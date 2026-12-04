@@ -43,6 +43,7 @@ TRIPS: [
    plan:[
      {date:"2026-12-19",day:"Sat Dec 19",time:"4:00 PM",title:"Check in at the house",note:"Naples Park"},
      {date:"2026-12-19",day:"Sat Dec 19",time:"Evening",title:"Dinner at Legends Sports Bar & Lounge",note:"8955 Tamiami Trail N, at The Pavilion (US 41 & Vanderbilt Beach Rd)",ll:[-81.8013,26.2538]},
+     {date:"2026-12-21",day:"Mon Dec 21",time:"7:00 AM – 2:00 PM",title:"Fishing with A&B Charters",note:"Departs 7 AM from Port of Naples Marina, 550 Port O Call Way. Bring your own food, drinks and sunscreen.",ll:[-81.7868,26.1372]},
      {date:"2026-12-23",day:"Wed Dec 23",time:"10:00 AM",title:"Check out of the house"}],
    food:[
      {id:"syren",name:"The Syren Oyster & Cocktail Bar",kind:"Seafood · $30–90",note:"Fancy",ll:[-81.792,26.1374]},
