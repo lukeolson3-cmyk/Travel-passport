@@ -39,7 +39,8 @@ TRIPS: [
    legs:[["Sat Dec 19","MSP → RSW","8:55 AM – 1:22 PM","Delta 2400"],["Wed Dec 23","RSW → MSP","2:25 PM – 5:05 PM","Delta 2400"]],
    stay:"Family house in Naples",car:"Rental car",drive:{to:"Naples",ll:[-81.7948,26.142]},
    stayPin:{name:"The house",sub:"Naples Park",ll:[-81.8095,26.2655]},
-   plan:[],
+   plan:[
+     {day:"Sat Dec 19",title:"Dinner at Legends Sports Bar & Lounge",note:"Confirmed · 8955 Tamiami Trail N, at The Pavilion (US 41 & Vanderbilt Beach Rd)",ll:[-81.8013,26.2538]}],
    food:[
      {id:"syren",name:"The Syren Oyster & Cocktail Bar",kind:"Seafood · $30–90",note:"Fancy",ll:[-81.792,26.1374]},
      {id:"tap42",name:"Tap 42 Craft Kitchen & Bar",kind:"Restaurant · $20–30",ll:[-81.7976,26.2526]},

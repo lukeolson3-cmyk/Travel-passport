@@ -83,8 +83,8 @@ const page=()=>{
   </div></div></div></header>
   <section class="band mapband" aria-label="Map of restaurants"><div class="fig" id="fig"><div id="map" role="region" aria-label="Map of the house and restaurants"></div></div></section>
   <section class="band"><div class="wrap"><div class="dgrid" style="--c:${t.c}">
+    ${plan.length?`<div class="dcol" style="grid-column:1/-1"><h3>Plans so far</h3><ol class="days">${plan.map((p,i)=>`<li><b>${p.ll?String.fromCharCode(65+i)+" · ":""}${esc(p.day)}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ol></div>`:""}
     <div class="dcol" style="grid-column:1/-1"><h3>Where should we eat?</h3><ol class="food big-list" id="list"></ol><p class="status" id="st" aria-live="polite"></p></div>
-    ${plan.length?`<div class="dcol"><h3>Plans</h3><ol class="days">${plan.map(p=>`<li><b>${esc(p.day)}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ol></div>`:""}
   </div></div></section>
   <footer class="band"><div class="wrap">Shared by Luke · votes update live for everyone with the passcode.</div></footer>`;
   document.getElementById("chg").addEventListener("click",()=>askName(true));
@@ -101,6 +101,8 @@ const drawMap=()=>{
     const m=L.marker(ll(f.ll),{icon:numIcon(i+1,t.c),title:f.name,riseOnHover:true})
       .bindPopup(()=>`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}<br><span>👍 ${(votes[f.id]||[]).length} · </span><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener">Google Maps</a>`).addTo(map);
     refs.set(f.id,m)});
+  (t.plan||[]).forEach((p,i)=>{if(!p.ll)return;pts.push(ll(p.ll));
+    L.marker(ll(p.ll),{icon:numIcon(String.fromCharCode(65+i),"#fff"),title:p.title,zIndexOffset:500}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(map)});
   if(t.stayPin){pts.push(ll(t.stayPin.ll));L.marker(ll(t.stayPin.ll),{icon:houseIcon(),title:t.stayPin.name,zIndexOffset:1000}).bindTooltip(`${esc(t.stayPin.name)}<small>${esc(t.stayPin.sub||"")}</small>`,{permanent:true,direction:"left",className:"lbl",offset:[-16,0]}).addTo(map)}
   const small=document.getElementById("fig").clientWidth<560;
   map.fitBounds(L.latLngBounds(pts),{padding:small?[24,24]:[50,50],maxZoom:14});
