@@ -74,26 +74,50 @@ const askName=(changing)=>{
 };
 
 
-/* week at a glance: one column per day of the trip, confirmed plans only */
+/* week at a glance: a time grid, one column per trip day; each plan is a block from s to e (24h "HH:MM") */
 const WKD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const tod=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
-const tmin=s=>{const m=/^(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(s||"");if(m)return (+m[1]%12+(m[3].toUpperCase()==="PM"?12:0))*60+ +m[2];
-  return {morning:540,lunch:720,afternoon:900,evening:1140,dinner:1140,night:1260}[String(s||"").toLowerCase()]??1439};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const tod=iso(new Date());
+const hm=s=>{const[h,m]=String(s).split(":").map(Number);return h*60+(m||0)};
+const fmtH=h=>`${h%12||12} ${h<12?"AM":"PM"}`;
 const weekHTML=()=>{
-  const days=[];for(let d=new Date(t.start+"T12:00:00");d<=new Date(t.end+"T12:00:00");d.setDate(d.getDate()+1))
-    days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);
-  const plan=(t.plan||[]).map((p,i)=>({...p,L:LT[i]}));
-  return `<div class="week" style="--n:${days.length}">${days.map((k,i)=>{const d=new Date(k+"T12:00:00");
-    const items=plan.filter(p=>p.date===k).sort((a,b)=>tmin(a.time)-tmin(b.time));
-    const tag=i===0?"Arrive":i===days.length-1?"Head home":"";
-    return `<section class="wday${k===tod?" today":""}${items.length?"":" free"}" aria-label="${WKD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}">
-      <header><b>${WKD[d.getDay()]}</b><span>${MON[d.getMonth()]} ${d.getDate()}</span>${k===tod?`<em>Today</em>`:tag?`<i>${tag}</i>`:""}</header>
-      ${items.length?`<ul>${items.map(p=>`<li>${p.time?`<time>${esc(p.time)}</time>`:""}<b>${p.L?`<span class="wl">${p.L}</span>`:""}${esc(p.title)}</b>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ul>`:`<p>Nothing planned yet</p>`}
-    </section>`}).join("")}</div>`;
+  const days=[];for(let d=new Date(t.start+"T12:00:00");d<=new Date(t.end+"T12:00:00");d.setDate(d.getDate()+1))days.push(iso(d));
+  const plan=(t.plan||[]).map((p,i)=>({...p,i,L:LT[i]})).filter(p=>p.s);
+  // hours shown: 6 AM to 10 PM, stretched if anything falls outside
+  let H0=6,H1=22;plan.forEach(p=>{H0=Math.min(H0,Math.floor(hm(p.s)/60));H1=Math.max(H1,Math.ceil(hm(p.e||p.s)/60))});
+  const span=(H1-H0)*60,pos=m=>((m-H0*60)/span*100).toFixed(3)+"%";
+  const hours=[];for(let h=H0;h<=H1;h++)hours.push(h);
+  const now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+  const col=k=>{
+    const items=plan.filter(p=>p.date===k).sort((a,b)=>hm(a.s)-hm(b.s));
+    // side-by-side lanes when blocks overlap
+    const lanes=[];items.forEach(p=>{const s=hm(p.s),e=Math.max(hm(p.e||p.s),s+30);p._s=s;p._e=e;let l=lanes.findIndex(x=>x<=s);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=e;p._l=l});
+    const n=Math.max(1,lanes.length);
+    return items.map(p=>{const short=p._e-p._s<60;
+      return `<button type="button" class="blk${short?" short":""}" data-i="${p.i}" style="top:${pos(p._s)};height:calc(${pos(p._e)} - ${pos(p._s)});left:calc(${p._l/n*100}% + 3px);width:calc(${100/n}% - 6px)" aria-label="${esc(p.time||"")} ${esc(p.title)}">
+        <span class="bt">${esc(p.time||"")}</span><b>${p.L?`<span class="wl">${p.L}</span>`:""}${esc(p.title)}</b></button>`}).join("")
+      +(k===tod&&nowM>=H0*60&&nowM<=H1*60?`<i class="now" style="top:${pos(nowM)}"></i>`:"");
+  };
+  return `<div class="cal" style="--n:${days.length}">
+    <p class="cal-hint">Swipe sideways to see every day →</p>
+    <div class="cal-scroll"><div class="cal-grid">
+      <div class="cal-head"><div></div>${days.map((k,i)=>{const d=new Date(k+"T12:00:00");const tag=k===tod?"Today":i===0?"Arrive":i===days.length-1?"Head home":"";
+        return `<div class="ch${k===tod?" today":""}"><b>${WKD[d.getDay()]}</b> <span>${MON[d.getMonth()]} ${d.getDate()}</span>${tag?`<i>${tag}</i>`:""}</div>`}).join("")}</div>
+      <div class="cal-body" style="--hours:${H1-H0}">
+        <div class="axis">${hours.map(h=>`<span style="top:${pos(h*60)}">${(h-H0)%2===0?fmtH(h):""}</span>`).join("")}</div>
+        ${days.map(k=>`<div class="cc${k===tod?" today":""}">${hours.map(h=>`<i class="hl" style="top:${pos(h*60)}"></i>`).join("")}${col(k)}</div>`).join("")}
+      </div>
+    </div></div>
+    <p class="cal-detail" id="caldet" aria-live="polite">Tap a block for details.</p>
+  </div>`;
 };
+const showDetail=i=>{const p=t.plan[i],el=document.getElementById("caldet");if(!p||!el)return;
+  document.querySelectorAll(".blk").forEach(b=>b.classList.toggle("sel",+b.dataset.i===i));
+  el.innerHTML=`<b>${esc(p.day)} · ${esc(p.time||"")}</b> ${esc(p.title)}${p.note?`<br><span>${esc(p.note)}</span>`:""}${p.ll?` <button type="button" class="linkish" data-map="${i}">Show on map</button>`:""}`};
+
 
 /* step 3: the page */
-let map,refs=new Map();
+let map,refs=new Map(),planRefs=new Map();
 const page=()=>{
   const food=t.food||[],plan=t.plan||[];
   app.innerHTML=`
@@ -109,6 +133,9 @@ const page=()=>{
   <footer class="band"><div class="wrap">Shared by Luke · votes update live for everyone with the passcode.</div></footer>`;
   document.getElementById("chg").addEventListener("click",()=>askName(true));
   drawMap();renderList();
+  document.querySelector(".cal").addEventListener("click",e=>{
+    const m=e.target.closest("[data-map]");if(m){const r=planRefs.get(+m.dataset.map);if(r){document.querySelector(".mapband").scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>r.openPopup(),400)}return}
+    const b=e.target.closest(".blk");if(b)showDetail(+b.dataset.i)});
   document.getElementById("list").addEventListener("click",onVote);
   setInterval(refresh,20000);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
@@ -122,7 +149,7 @@ const drawMap=()=>{
       .bindPopup(()=>`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}<br><span>👍 ${(votes[f.id]||[]).length} · </span><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener">Google Maps</a>`).addTo(map);
     refs.set(f.id,m)});
   (t.plan||[]).forEach((p,i)=>{if(!p.ll)return;pts.push(ll(p.ll));
-    L.marker(ll(p.ll),{icon:numIcon(LT[i],"#fff"),title:p.title,zIndexOffset:500}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(map)});
+    planRefs.set(i,L.marker(ll(p.ll),{icon:numIcon(LT[i],"#fff"),title:p.title,zIndexOffset:500}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.time?" · "+esc(p.time):""}${p.note?" · "+esc(p.note):""}</span>`).addTo(map))});
   if(t.stayPin){pts.push(ll(t.stayPin.ll));L.marker(ll(t.stayPin.ll),{icon:houseIcon(),title:t.stayPin.name,zIndexOffset:1000}).bindTooltip(`${esc(t.stayPin.name)}<small>${esc(t.stayPin.sub||"")}</small>`,{permanent:true,direction:"left",className:"lbl",offset:[-16,0]}).addTo(map)}
   const small=document.getElementById("fig").clientWidth<560;
   map.fitBounds(L.latLngBounds(pts),{padding:small?[24,24]:[50,50],maxZoom:14});
