@@ -19,12 +19,13 @@
 <script>
 {
 const {TRIPS}=window.PASSPORT;
-const {ll,numIcon,houseIcon,esc,mapsUrl}=PMAP;
+const {ll,numIcon,houseIcon,esc,mapsUrl,letters}=PMAP;
 const app=document.getElementById("app");
 const path=location.pathname.replace(/\/+$/,"")||"/";
 const t=TRIPS.find(x=>x.share&&(x.share.path===path||new URLSearchParams(location.search).get("trip")===x.id));
 if(!t){app.innerHTML=`<div class="gate"><p>This trip page doesn't exist. <a href="/">See all trips</a></p></div>`;throw new Error("no trip")}
 document.title=t.share.title;
+const LT=letters(t.plan);
 document.documentElement.style.setProperty("--c",t.c);
 
 const K=k=>`passport.${t.id}.${k}`;
@@ -72,6 +73,25 @@ const askName=(changing)=>{
     page()});
 };
 
+
+/* week at a glance: one column per day of the trip, confirmed plans only */
+const WKD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const tod=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`})();
+const tmin=s=>{const m=/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(s||"");if(m)return (+m[1]%12+(m[3].toUpperCase()==="PM"?12:0))*60+ +m[2];
+  return {morning:540,lunch:720,afternoon:900,evening:1140,dinner:1140,night:1260}[String(s||"").toLowerCase()]??1439};
+const weekHTML=()=>{
+  const days=[];for(let d=new Date(t.start+"T12:00:00");d<=new Date(t.end+"T12:00:00");d.setDate(d.getDate()+1))
+    days.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);
+  const plan=(t.plan||[]).map((p,i)=>({...p,L:LT[i]}));
+  return `<div class="week" style="--n:${days.length}">${days.map((k,i)=>{const d=new Date(k+"T12:00:00");
+    const items=plan.filter(p=>p.date===k).sort((a,b)=>tmin(a.time)-tmin(b.time));
+    const tag=i===0?"Arrive":i===days.length-1?"Head home":"";
+    return `<section class="wday${k===tod?" today":""}${items.length?"":" free"}" aria-label="${WKD[d.getDay()]} ${MON[d.getMonth()]} ${d.getDate()}">
+      <header><b>${WKD[d.getDay()]}</b><span>${MON[d.getMonth()]} ${d.getDate()}</span>${k===tod?`<em>Today</em>`:tag?`<i>${tag}</i>`:""}</header>
+      ${items.length?`<ul>${items.map(p=>`<li>${p.time?`<time>${esc(p.time)}</time>`:""}<b>${p.L?`<span class="wl">${p.L}</span>`:""}${esc(p.title)}</b>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ul>`:`<p>Nothing planned yet</p>`}
+    </section>`}).join("")}</div>`;
+};
+
 /* step 3: the page */
 let map,refs=new Map();
 const page=()=>{
@@ -83,7 +103,7 @@ const page=()=>{
   </div></div></div></header>
   <section class="band mapband" aria-label="Map of restaurants"><div class="fig" id="fig"><div id="map" role="region" aria-label="Map of the house and restaurants"></div></div></section>
   <section class="band"><div class="wrap"><div class="dgrid" style="--c:${t.c}">
-    ${plan.length?`<div class="dcol" style="grid-column:1/-1"><h3>Plans so far</h3><ol class="days">${plan.map((p,i)=>`<li><b>${p.ll?String.fromCharCode(65+i)+" · ":""}${esc(p.day)}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join("")}</ol></div>`:""}
+    <div class="dcol" style="grid-column:1/-1"><h3>The week at a glance</h3>${weekHTML()}</div>
     <div class="dcol" style="grid-column:1/-1"><h3>Where should we eat?</h3><ol class="food big-list" id="list"></ol><p class="status" id="st" aria-live="polite"></p></div>
   </div></div></section>
   <footer class="band"><div class="wrap">Shared by Luke · votes update live for everyone with the passcode.</div></footer>`;
@@ -102,7 +122,7 @@ const drawMap=()=>{
       .bindPopup(()=>`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}<br><span>👍 ${(votes[f.id]||[]).length} · </span><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener">Google Maps</a>`).addTo(map);
     refs.set(f.id,m)});
   (t.plan||[]).forEach((p,i)=>{if(!p.ll)return;pts.push(ll(p.ll));
-    L.marker(ll(p.ll),{icon:numIcon(String.fromCharCode(65+i),"#fff"),title:p.title,zIndexOffset:500}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(map)});
+    L.marker(ll(p.ll),{icon:numIcon(LT[i],"#fff"),title:p.title,zIndexOffset:500}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(map)});
   if(t.stayPin){pts.push(ll(t.stayPin.ll));L.marker(ll(t.stayPin.ll),{icon:houseIcon(),title:t.stayPin.name,zIndexOffset:1000}).bindTooltip(`${esc(t.stayPin.name)}<small>${esc(t.stayPin.sub||"")}</small>`,{permanent:true,direction:"left",className:"lbl",offset:[-16,0]}).addTo(map)}
   const small=document.getElementById("fig").clientWidth<560;
   map.fitBounds(L.latLngBounds(pts),{padding:small?[24,24]:[50,50],maxZoom:14});

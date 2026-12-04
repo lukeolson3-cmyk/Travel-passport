@@ -77,5 +77,8 @@ window.PMAP = (() => {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const mapsUrl = (name, city) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(name + (city ? " " + city : ""));
 
-  return {ll, create, arc, numIcon, houseIcon, dotIcon, esc, mapsUrl};
+  // Map letters (A, B, C…) for plan items that have a pin; "" for those that don't.
+  const letters = plan => { let n = 0; return (plan || []).map(p => p.ll ? String.fromCharCode(65 + n++) : ""); };
+
+  return {ll, create, arc, numIcon, houseIcon, dotIcon, esc, mapsUrl, letters};
 })();
