@@ -123,21 +123,34 @@ const fig=document.getElementById("fig");
 const map=PMAP.create(document.getElementById("map"));
 const routes=L.layerGroup().addTo(map),apts=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);
 const pinRefs=new Map();
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* motion: routes draw out from home in trip order, airports pop in as each route lands,
+   and a small comet flies the next (or picked) trip. All of it is skipped for reduced motion. */
+const DRAW=.9;
+const animate=(layer,cls,delay)=>{const el=layer instanceof Element?layer:layer.getElement?.();if(!el)return;
+  if(cls==="draw")el.setAttribute("pathLength","1");
+  el.classList.remove(cls);void el.getBoundingClientRect();el.style.animationDelay=delay.toFixed(2)+"s";el.classList.add(cls);
+  el.addEventListener("animationend",()=>{el.classList.remove(cls);el.style.animationDelay=""},{once:true})};
 const drawRoutes=()=>{
   routes.clearLayers();apts.clearLayers();
-  const V=vis(),used=new Map([["MSP",[]]]);
-  V.forEach(t=>{
-    const seen=new Set();
+  const V=vis(),used=new Map([["MSP",[]]]),land=new Map([["MSP",0]]);
+  const gap=Math.min(.22,1.4/Math.max(1,V.length));
+  V.forEach((t,ti)=>{
+    const seen=new Set(),t0=.15+ti*gap;let si=0;
     t.segs.forEach(([A,B])=>{const key=[A,B].sort().join();if(seen.has(key))return;seen.add(key);
       if(Math.abs(AP[A].ll[0]-AP[B].ll[0])<1&&Math.abs(AP[A].ll[1]-AP[B].ll[1])<1)return;
       const [p,q]=A==="MSP"||B!=="MSP"?[A,B]:[B,A];
       const pts=arc(AP[p].ll,AP[q].ll);
-      L.polyline(pts,{color:t.c,weight:10,opacity:.18,className:`glow t-${t.id}`,interactive:false}).addTo(routes);
-      L.polyline(pts,{color:t.c,weight:2.5,opacity:1,className:`route t-${t.id}`}).on("click",()=>pick(t.id)).addTo(routes);
+      const g=L.polyline(pts,{color:t.c,weight:10,opacity:.18,className:`glow t-${t.id}`,interactive:false}).addTo(routes);
+      const r=L.polyline(pts,{color:t.c,weight:2.5,opacity:1,className:`route t-${t.id}`}).on("click",()=>pick(t.id)).addTo(routes);
+      L.polyline(pts,{color:t.c,weight:4,opacity:1,lineCap:"round",className:`flow t-${t.id}`,interactive:false}).addTo(routes).getElement()?.setAttribute("pathLength","1");
+      if(!reduce){const dl=t0+si*.35;[g,r].forEach(x=>animate(x,"draw",dl));
+        if(!land.has(q)||land.get(q)>dl+DRAW)land.set(q,dl+DRAW*.85);si++}
     });
     if(t.drive&&!t.past){
-      L.polyline([ll(AP[t.to].ll),ll(t.drive.ll)],{color:t.c,weight:3,dashArray:"1 8",lineCap:"round",className:`route t-${t.id}`,interactive:false}).addTo(routes);
-      L.marker(ll(t.drive.ll),{icon:dotIcon(t.c),keyboard:false}).bindTooltip(esc(t.drive.to),{permanent:view==="up",direction:"left",className:"lbl",offset:[-8,0]}).addTo(apts);
+      const dl=L.polyline([ll(AP[t.to].ll),ll(t.drive.ll)],{color:t.c,weight:3,dashArray:"1 8",lineCap:"round",className:`route t-${t.id}`,interactive:false}).addTo(routes);
+      const dm=L.marker(ll(t.drive.ll),{icon:dotIcon(t.c),keyboard:false}).bindTooltip(esc(t.drive.to),{permanent:view==="up",direction:"left",className:"lbl",offset:[-8,0]}).addTo(apts);
+      if(!reduce){const at=t0+DRAW;animate(dl,"fadein",at);animate(dm.getElement().firstChild,"pop",at+.3);const tt=dm.getTooltip()?.getElement();if(tt)animate(tt,"fadein",at+.4)}
     }
     new Set([...t.segs.flat(),t.to]).forEach(k=>{if(k==="MSP")return;if(!used.has(k))used.set(k,[]);used.get(k).push(t)});
   });
@@ -147,6 +160,7 @@ const drawRoutes=()=>{
     m.bindTooltip(`${k}${view==="up"?`<small>${hm?"Home":esc(a.c)}</small>`:""}`,{permanent:true,direction:"right",className:"lbl",offset:[8,0]});
     if(!hm)m.on("click",()=>pick((ts.find(x=>x.to===k)||ts[0]).id));
     m.addTo(apts);
+    if(!reduce){const at=land.get(k)??.15;animate(m.getElement().firstChild,"pop",at);const tt=m.getTooltip()?.getElement();if(tt)animate(tt,"fadein",at+.15)}
   });
   paint();
 };
@@ -170,7 +184,6 @@ const tripBounds=t=>{
   if(pp.length)return L.latLngBounds(pp.concat(t.stayPin?[ll(t.stayPin.ll)]:[]));
   return L.latLngBounds([ll(AP[t.to].ll)].concat(t.drive?[ll(t.drive.ll)]:[]));
 };
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const frame=()=>{
   const t=byId(sel),small=fig.clientWidth<560;
   const b=t?tripBounds(t):overBounds();
@@ -181,6 +194,8 @@ const frame=()=>{
 const paint=()=>{
   const c=map.getContainer();c.classList.toggle("fade-on",!!sel);
   c.querySelectorAll(".route,.glow").forEach(p=>p.classList.toggle("on",!!sel&&p.classList.contains("t-"+sel)));
+  const fly=sel||(view==="up"&&nx?nx.id:null);
+  c.querySelectorAll(".flow").forEach(p=>p.classList.toggle("go",!reduce&&!!fly&&p.classList.contains("t-"+fly)));
   legEl.querySelectorAll("button[data-id]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
   tripsEl.querySelectorAll(".pass").forEach(c=>c.classList.toggle("sel",c.dataset.id===sel));
   allBtn.hidden=!sel;
@@ -217,6 +232,7 @@ const renderDetail=()=>{
 
 const select=(id,scroll)=>{
   sel=id;renderDetail();drawPins();paint();frame();
+  if(sel&&!reduce)map.getContainer().querySelectorAll(`.route.t-${sel},.glow.t-${sel}`).forEach(p=>{if(!p.getAttribute("stroke-dasharray"))animate(p,"draw",.25)});
   try{history.replaceState(null,"",sel?"#"+sel:view==="2026"?"#2026":location.pathname)}catch(e){}
   if(scroll&&sel)document.querySelector(".mapband").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 };
@@ -234,9 +250,10 @@ segEl.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.da
 const h0=location.hash.slice(1),t0=byId(h0);
 if(h0==="2026"||(t0&&t0.past))view="2026";if(t0)sel=h0;
 document.body.classList.toggle("yr",view==="2026");segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
-renderStats();renderCards();renderLegend();renderDetail();drawRoutes();drawPins();
 map.fitBounds(sel?tripBounds(byId(sel)):overBounds(),{padding:fig.clientWidth<560?[24,24]:[60,60],maxZoom:sel&&!byId(sel).past?14:6});
+renderStats();renderCards();renderLegend();renderDetail();drawRoutes();drawPins();
 new ResizeObserver(()=>map.invalidateSize()).observe(fig);
+if("IntersectionObserver" in window)new IntersectionObserver(([e])=>fig.classList.toggle("idle",!e.isIntersecting)).observe(fig);
 }
 </script>
 </body>

@@ -53,6 +53,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .route{transition:opacity .25s}
 .fade-on .route,.fade-on .glow{opacity:.1}
 .fade-on .route.on{opacity:1}.fade-on .glow.on{opacity:.18}
+/* map motion (index.html adds these classes; none are added for reduced motion) */
+.draw{stroke-dasharray:1 1;animation:pp-draw .9s cubic-bezier(.45,0,.2,1) backwards}
+@keyframes pp-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.pop{animation:pp-pop .5s cubic-bezier(.3,1.7,.5,1) backwards}
+@keyframes pp-pop{from{transform:scale(0);opacity:0}}
+.fadein{animation:pp-fade .45s ease-out backwards}
+@keyframes pp-fade{from{opacity:0}}
+.flow{display:none;stroke:#fff;stroke-dasharray:.06 1.06;stroke-dashoffset:.06}
+.flow.go{display:inline;animation:pp-flow 3.4s cubic-bezier(.45,0,.3,1) 2.2s infinite}
+@keyframes pp-flow{0%{stroke-dashoffset:.06}70%,100%{stroke-dashoffset:-1}}
+.pdot.home span{position:relative}
+.pdot.home span::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #fff;opacity:0;animation:pp-ping 2.8s ease-out 1.2s infinite}
+@keyframes pp-ping{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3.2);opacity:0}}
+.idle .flow.go,.idle .pdot.home span::after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.flow.go,.pdot.home span::after{animation:none;display:none}}
 .legend{position:absolute;left:max(5vw,16px);bottom:28px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 32px);z-index:500}
 .legend button{font:500 14px Archivo,sans-serif;color:var(--ink);background:rgba(18,24,33,.9);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;display:flex;align-items:center;gap:8px;cursor:pointer}
 .legend button:hover,.legend button[aria-pressed=true]{border-color:currentColor}
