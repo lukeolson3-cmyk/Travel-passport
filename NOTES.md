@@ -8,3 +8,4 @@
 ## Waiting to publish (on `pending`)
 - Vote counts refresh every 3 minutes instead of 20 seconds (saves credits)
 - Group page footer wording matches the slower refresh
+- Phoenix trip: Troon North golf, Residence Inn Flagstaff stay, 5 rated restaurants

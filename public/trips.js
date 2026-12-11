@@ -3,7 +3,7 @@
    ll is [longitude, latitude].
    food[].id must stay the same once people have voted on it (votes are saved under the id). */
 window.PASSPORT = {
-updated: "Dec 4, 2026",
+updated: "Dec 11, 2026",
 AP: {
   MSP:{c:"Minneapolis",ll:[-93.2223,44.8848],cc:"US"},
   AUS:{c:"Austin",ll:[-97.6664,30.1975],cc:"US"},
@@ -33,7 +33,16 @@ TRIPS: [
      {id:"pinkertons",name:"Pinkerton's Barbecue",kind:"Texas BBQ · 107 W Houston St",rating:9.9,note:"Wed Dec 2.",ll:[-98.4941,29.4272]}]},
   {id:"phoenix",name:"Phoenix",to:"PHX",c:"#ff8fc0",start:"2026-12-09",end:"2026-12-11",city:"Phoenix AZ",
    legs:[["Wed Dec 9","MSP → PHX","9:01 AM – 11:36 AM","Delta 2208"],["Fri Dec 11","PHX → MSP","6:59 PM – 11:01 PM","Delta 2274"]],
-   stay:"Hotel to be booked",car:"Rental car",drive:{to:"Flagstaff",ll:[-111.6513,35.1983]},plan:[],food:[]},
+   stay:"Residence Inn Flagstaff Downtown",car:"Rental car",drive:{to:"Flagstaff",ll:[-111.6513,35.1983]},
+   stayPin:{name:"Residence Inn",sub:"Downtown Flagstaff",ll:[-111.6522,35.1990]},
+   plan:[
+     {day:"Wed Dec 9",title:"Golf at Troon North Golf Club",note:"10320 E Dynamite Blvd, Scottsdale",ll:[-111.8626,33.7562]}],
+   food:[
+     {id:"diablo-burger",name:"Diablo Burger",kind:"Burgers · 120 N Leroux St, Flagstaff",rating:6.5,note:"Wed Dec 9, dinner.",ll:[-111.6500,35.1993]},
+     {id:"beaver-street",name:"Beaver Street Brewery",kind:"Brewpub · 11 S Beaver St, Flagstaff",rating:7,note:"Thu Dec 10, lunch.",ll:[-111.6480,35.1966]},
+     {id:"fat-olives",name:"Fat Olives",kind:"Neapolitan pizza · 2308 E Route 66, Flagstaff",rating:7,note:"Thu Dec 10, dinner.",ll:[-111.6170,35.2070]},
+     {id:"martannes",name:"MartAnne's",kind:"Breakfast · 112 E Route 66, Flagstaff",rating:7,note:"Fri Dec 11, breakfast.",ll:[-111.6491,35.1977]},
+     {id:"bad-jimmys",name:"Bad Jimmy's",kind:"Smash burgers · 6101 N 7th St, Phoenix",rating:9,note:"Fri Dec 11, lunch.",ll:[-112.0647,33.5258]}]},
   {id:"naples",name:"Naples, family trip",to:"RSW",c:"#4cc9f0",start:"2026-12-19",end:"2026-12-23",with:"with Margaret",city:"Naples FL",
    share:{path:"/naples",title:"Naples family trip",blurb:"Dec 19–23 at the house in Naples Park. Tap 👍 on the places you'd like to go."},
    legs:[["Sat Dec 19","MSP → RSW","8:55 AM – 1:22 PM","Delta 2400"],["Wed Dec 23","RSW → MSP","2:25 PM – 5:05 PM","Delta 2400"]],
