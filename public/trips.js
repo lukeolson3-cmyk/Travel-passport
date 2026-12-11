@@ -36,7 +36,9 @@ TRIPS: [
    stay:"Residence Inn Flagstaff Downtown",car:"Rental car",drive:{to:"Flagstaff",ll:[-111.6513,35.1983]},
    stayPin:{name:"Residence Inn",sub:"Downtown Flagstaff",ll:[-111.6522,35.1990]},
    plan:[
-     {day:"Wed Dec 9",title:"Golf at Troon North Golf Club",note:"10320 E Dynamite Blvd, Scottsdale",ll:[-111.8626,33.7562]}],
+     {day:"Wed Dec 9",title:"Golf at Troon North Golf Club",note:"10320 E Dynamite Blvd, Scottsdale",ll:[-111.8626,33.7562]},
+     {day:"Thu Dec 10",title:"Interview at Kahtoola",note:"431 S River Run Rd, Flagstaff",ll:[-111.6930,35.1885]},
+     {day:"Fri Dec 11",title:"Interview at Kahtoola",note:"431 S River Run Rd, Flagstaff",ll:[-111.6930,35.1885]}],
    food:[
      {id:"diablo-burger",name:"Diablo Burger",kind:"Burgers · 120 N Leroux St, Flagstaff",rating:6.5,note:"Wed Dec 9, dinner.",ll:[-111.6500,35.1993]},
      {id:"beaver-street",name:"Beaver Street Brewery",kind:"Brewpub · 11 S Beaver St, Flagstaff",rating:7,note:"Thu Dec 10, lunch.",ll:[-111.6480,35.1966]},
