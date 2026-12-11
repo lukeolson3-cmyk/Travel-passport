@@ -6,7 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Vote counts refresh every 3 minutes instead of 20 seconds (saves credits)
-- Group page footer wording matches the slower refresh
-- Phoenix trip: Troon North golf, Residence Inn Flagstaff stay, 5 rated restaurants
-- Main map animation: routes draw out from MSP, airports pop in, comet flies the next or picked trip, MSP pulse (all off for reduced motion)
+- Phoenix trip: Kahtoola interviews Thu Dec 10 and Fri Dec 11
