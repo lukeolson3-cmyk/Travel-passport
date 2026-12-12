@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Nothing yet (last publish Dec 11, evening)
+- Naples: added Sour & Dough Artisan Bakery to the food vote list
