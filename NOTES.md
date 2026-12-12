@@ -7,3 +7,4 @@
 
 ## Waiting to publish (on `pending`)
 - Phoenix trip: Kahtoola interviews Thu Dec 10 and Fri Dec 11
+- New trip: Amsterdam & Madeira, Jan 7–15 (Delta 160/163, with Margaret)

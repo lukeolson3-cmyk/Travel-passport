@@ -3,7 +3,7 @@
    ll is [longitude, latitude].
    food[].id must stay the same once people have voted on it (votes are saved under the id). */
 window.PASSPORT = {
-updated: "Dec 11, 2026",
+updated: "Dec 12, 2026",
 AP: {
   MSP:{c:"Minneapolis",ll:[-93.2223,44.8848],cc:"US"},
   AUS:{c:"Austin",ll:[-97.6664,30.1975],cc:"US"},
@@ -19,7 +19,8 @@ AP: {
   RNO:{c:"Reno",ll:[-119.7681,39.4991],cc:"US"},
   KEF:{c:"Reykjavík, Iceland",ll:[-22.6056,63.9850],cc:"IS"},
   ATL:{c:"Atlanta",ll:[-84.4277,33.6407],cc:"US"},
-  GSP:{c:"Greenville",ll:[-82.2189,34.8957],cc:"US"}
+  GSP:{c:"Greenville",ll:[-82.2189,34.8957],cc:"US"},
+  AMS:{c:"Amsterdam",ll:[4.7683,52.3105],cc:"NL"}
 },
 TRIPS: [
   {id:"austin",name:"Austin & San Antonio",to:"AUS",c:"#ff6a4d",start:"2026-11-30",end:"2026-12-03",city:"San Antonio TX",
@@ -66,6 +67,9 @@ TRIPS: [
      {id:"san-julian",name:"Taqueria San Julian",kind:"Mexican · $10–20",ll:[-81.7702,26.12]},
      {id:"lake-park-diner",name:"Lake Park Diner",kind:"New American · $20–30",ll:[-81.7962,26.1565]},
      {id:"seventh-south",name:"Seventh South Waterfront",kind:"Restaurant · $50–100",ll:[-81.771,26.1251]}]},
+  {id:"amsterdam-madeira",name:"Amsterdam & Madeira",to:"AMS",c:"#ffd166",start:"2027-01-07",end:"2027-01-15",with:"with Margaret",city:"Amsterdam Netherlands",
+   legs:[["Thu Jan 7","MSP → AMS","3:30 PM – 6:50 AM (+1)","Delta 160"],["Fri Jan 15","AMS → MSP","12:50 PM – 3:06 PM","Delta 163"]],
+   stay:"Lodging to be booked",plan:[],food:[]},
   {id:"costa-rica",name:"Costa Rica",to:"LIR",c:"#7ee081",start:"2027-01-08",end:"2027-01-14",with:"with Margaret",city:"Guanacaste Costa Rica",
    legs:[["Fri Jan 8","MSP → LIR","7:00 AM – 12:35 PM","Delta 1926"],["Thu Jan 14","LIR → MSP","1:50 PM – 7:24 PM","Delta 1812"]],
    stay:"Lodging to be booked",plan:[],food:[]},
