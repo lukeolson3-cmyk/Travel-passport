@@ -6,7 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Phoenix trip: Kahtoola interviews Thu Dec 10 and Fri Dec 11
-- New trip: Amsterdam & Madeira, Jan 7–15 (Delta 160/163, with Margaret)
-- Naples: Legends dinner set to 6:00 PM on Sat Dec 19
-- Naples: Saltleaf golf Tue Dec 22, 8:30 AM tee time (booked for 2)
+- Nothing yet (last publish Dec 11, evening)
