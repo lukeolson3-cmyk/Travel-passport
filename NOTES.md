@@ -6,6 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Naples: Legends dinner moved to 5:30 PM (Sat Dec 19)
-- Naples: golf cart rental (2 six-seaters, Sat Dec 19 11 AM to Tue Dec 22 11 AM)
-- Naples: Sunday Dec 20 golf at Bonita Fairways (Bonita Springs), 11:00 and 11:08 AM tee times
+- Nothing yet (last publish Dec 14)
