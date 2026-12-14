@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Nothing yet (last publish Dec 14)
+- Naples: our flights (Delta 2400 in Sat Dec 19, home Wed Dec 23) added to the plan / family calendar

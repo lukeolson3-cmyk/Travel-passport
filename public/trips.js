@@ -54,13 +54,15 @@ TRIPS: [
    /* plan: confirmed things only. date = day it shows on; s/e = start/end ("HH:MM", 24h) for the week grid; time = how the time reads. */
    plan:[
      {date:"2026-12-19",day:"Sat Dec 19",time:"11:00 AM",s:"11:00",e:"11:30",title:"Golf carts start",note:"2 six-seat golf carts from Moke America Naples, through Tue Dec 22 11 AM"},
+     {date:"2026-12-19",day:"Sat Dec 19",time:"Lands 1:22 PM",s:"13:22",e:"14:00",title:"Flight in: Delta 2400, MSP → RSW",note:"Luke & Margaret. Departs Minneapolis 8:55 AM, lands Fort Myers (RSW) 1:22 PM."},
      {date:"2026-12-19",day:"Sat Dec 19",time:"4:00 PM",s:"16:00",e:"16:30",title:"Check in at the house",note:"Naples Park"},
      {date:"2026-12-19",day:"Sat Dec 19",time:"5:30 PM",s:"17:30",e:"19:30",title:"Dinner at Legends Sports Bar & Lounge",note:"8955 Tamiami Trail N, at The Pavilion (US 41 & Vanderbilt Beach Rd)",ll:[-81.8013,26.2538]},
      {date:"2026-12-20",day:"Sun Dec 20",time:"11:00 & 11:08 AM tee times",s:"11:00",e:"15:30",title:"Golf at Bonita Fairways",note:"26740 Sammoset Way, Bonita Springs. Two tee times: 11:00 and 11:08 AM.",ll:[-81.769,26.349]},
      {date:"2026-12-21",day:"Mon Dec 21",time:"7:00 AM – 2:00 PM",s:"07:00",e:"14:00",title:"Fishing with A&B Charters",note:"Departs 7 AM from Port of Naples Marina, 550 Port O Call Way. Bring your own food, drinks and sunscreen.",ll:[-81.7868,26.1372]},
      {date:"2026-12-22",day:"Tue Dec 22",time:"8:30 AM tee time",s:"08:30",e:"13:00",title:"Golf at Saltleaf Golf Preserve",note:"23001 Coconut Point Resort Dr, Bonita Springs. Tee time booked for 2 players.",ll:[-81.8125,26.3915]},
      {date:"2026-12-22",day:"Tue Dec 22",time:"11:00 AM",s:"11:00",e:"11:30",title:"Golf carts due back",note:"Moke America Naples"},
-     {date:"2026-12-23",day:"Wed Dec 23",time:"10:00 AM",s:"10:00",e:"10:30",title:"Check out of the house"}],
+     {date:"2026-12-23",day:"Wed Dec 23",time:"10:00 AM",s:"10:00",e:"10:30",title:"Check out of the house"},
+     {date:"2026-12-23",day:"Wed Dec 23",time:"Departs 2:25 PM",s:"14:25",e:"15:00",title:"Flight home: Delta 2400, RSW → MSP",note:"Luke & Margaret. Departs Fort Myers (RSW) 2:25 PM, lands Minneapolis 5:05 PM."}],
    food:[
      {id:"syren",name:"The Syren Oyster & Cocktail Bar",kind:"Seafood · $30–90",note:"Fancy",ll:[-81.792,26.1374]},
      {id:"tap42",name:"Tap 42 Craft Kitchen & Bar",kind:"Restaurant · $20–30",ll:[-81.7976,26.2526]},
