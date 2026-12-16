@@ -6,8 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Naples: our flights (Delta 2400 in Sat Dec 19, home Wed Dec 23) added to the plan / family calendar
-- Naples: Sun Dec 20 dinner at The Bay House, 5:30 PM, patio for 7
-- Naples: Mon Dec 21 The Syren Oyster Bar, 4:30 PM
-- Naples: Mon Dec 21 dinner at The Bay House, 5:15 PM, deck for 7
-- Naples: Mon Dec 21 dinner at Tap 42, 6:00 PM, table for 7
+- Nothing yet (last publish Dec 15)
