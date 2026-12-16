@@ -10,3 +10,4 @@
 - Naples: Sun Dec 20 dinner at The Bay House, 5:30 PM, patio for 7
 - Naples: Mon Dec 21 The Syren Oyster Bar, 4:30 PM
 - Naples: Mon Dec 21 dinner at The Bay House, 5:15 PM, deck for 7
+- Naples: Mon Dec 21 dinner at Tap 42, 6:00 PM, table for 7

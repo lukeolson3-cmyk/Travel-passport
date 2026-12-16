@@ -62,6 +62,7 @@ TRIPS: [
      {date:"2026-12-21",day:"Mon Dec 21",time:"7:00 AM – 2:00 PM",s:"07:00",e:"14:00",title:"Fishing with A&B Charters",note:"Departs 7 AM from Port of Naples Marina, 550 Port O Call Way. Bring your own food, drinks and sunscreen.",ll:[-81.7868,26.1372]},
      {date:"2026-12-21",day:"Mon Dec 21",time:"4:30 PM",s:"16:30",e:"17:00",title:"Oysters at The Syren Oyster & Cocktail Bar",note:"909 10th St S, Old Naples. Before dinner at The Bay House.",ll:[-81.792,26.1374]},
      {date:"2026-12-21",day:"Mon Dec 21",time:"5:15 PM",s:"17:15",e:"19:15",title:"Dinner at The Bay House",note:"799 Walkerbilt Rd, on the Cocohatchee River. Deck table for 7, booked on Resy. Sunset about 5:40 PM.",ll:[-81.8035,26.2838]},
+     {date:"2026-12-21",day:"Mon Dec 21",time:"6:00 PM",s:"18:00",e:"19:30",title:"Dinner at Tap 42",note:"9118 Strada Pl, Mercato. Dining room table for 7. Monday Burger Bash: $5 off signature burgers.",ll:[-81.7976,26.2526]},
      {date:"2026-12-22",day:"Tue Dec 22",time:"8:30 AM tee time",s:"08:30",e:"13:00",title:"Golf at Saltleaf Golf Preserve",note:"23001 Coconut Point Resort Dr, Bonita Springs. Tee time booked for 2 players.",ll:[-81.8125,26.3915]},
      {date:"2026-12-22",day:"Tue Dec 22",time:"11:00 AM",s:"11:00",e:"11:30",title:"Golf carts due back",note:"Moke America Naples"},
      {date:"2026-12-23",day:"Wed Dec 23",time:"10:00 AM",s:"10:00",e:"10:30",title:"Check out of the house"},
