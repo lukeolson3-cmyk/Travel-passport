@@ -58,6 +58,7 @@ TRIPS: [
      {date:"2026-12-19",day:"Sat Dec 19",time:"4:00 PM",s:"16:00",e:"16:30",title:"Check in at the house",note:"Naples Park"},
      {date:"2026-12-19",day:"Sat Dec 19",time:"5:30 PM",s:"17:30",e:"19:30",title:"Dinner at Legends Sports Bar & Lounge",note:"8955 Tamiami Trail N, at The Pavilion (US 41 & Vanderbilt Beach Rd)",ll:[-81.8013,26.2538]},
      {date:"2026-12-20",day:"Sun Dec 20",time:"11:00 & 11:08 AM tee times",s:"11:00",e:"15:30",title:"Golf at Bonita Fairways",note:"26740 Sammoset Way, Bonita Springs. Two tee times: 11:00 and 11:08 AM.",ll:[-81.769,26.349]},
+     {date:"2026-12-20",day:"Sun Dec 20",time:"5:30 PM",s:"17:30",e:"19:30",title:"Dinner at The Bay House",note:"799 Walkerbilt Rd, on the Cocohatchee River. Patio table for 7, booked on Resy. Sunset about 5:40 PM.",ll:[-81.8035,26.2838]},
      {date:"2026-12-21",day:"Mon Dec 21",time:"7:00 AM – 2:00 PM",s:"07:00",e:"14:00",title:"Fishing with A&B Charters",note:"Departs 7 AM from Port of Naples Marina, 550 Port O Call Way. Bring your own food, drinks and sunscreen.",ll:[-81.7868,26.1372]},
      {date:"2026-12-22",day:"Tue Dec 22",time:"8:30 AM tee time",s:"08:30",e:"13:00",title:"Golf at Saltleaf Golf Preserve",note:"23001 Coconut Point Resort Dr, Bonita Springs. Tee time booked for 2 players.",ll:[-81.8125,26.3915]},
      {date:"2026-12-22",day:"Tue Dec 22",time:"11:00 AM",s:"11:00",e:"11:30",title:"Golf carts due back",note:"Moke America Naples"},
