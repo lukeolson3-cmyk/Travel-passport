@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Nothing yet (last publish Dec 15)
+- Naples: removed both Bay House dinners (Sun Dec 20, Mon Dec 21); Luke cancelled them
