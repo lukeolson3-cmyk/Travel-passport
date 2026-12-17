@@ -47,7 +47,7 @@ TRIPS: [
      {id:"martannes",name:"MartAnne's",kind:"Breakfast · 112 E Route 66, Flagstaff",rating:7,note:"Fri Dec 11, breakfast.",ll:[-111.6491,35.1977]},
      {id:"bad-jimmys",name:"Bad Jimmy's",kind:"Smash burgers · 6101 N 7th St, Phoenix",rating:9,note:"Fri Dec 11, lunch.",ll:[-112.0647,33.5258]}]},
   {id:"naples",name:"Naples, family trip",to:"RSW",c:"#4cc9f0",start:"2026-12-19",end:"2026-12-23",with:"with Margaret",city:"Naples FL",
-   share:{path:"/naples",title:"Naples family trip",blurb:"Dec 19–23 at the house in Naples Park. Tap 👍 on the places you'd like to go."},
+   share:{path:"/naples",title:"Naples family trip",blurb:"Dec 19–23 at the house in Naples Park. Here's what's booked, plus last-minute ideas for the open times. Tell Luke what sounds good.",group:7},
    legs:[["Sat Dec 19","MSP → RSW","8:55 AM – 1:22 PM","Delta 2400"],["Wed Dec 23","RSW → MSP","2:25 PM – 5:05 PM","Delta 2400"]],
    stay:"Family house in Naples",car:"Rental car",drive:{to:"Naples",ll:[-81.7948,26.142]},
    stayPin:{name:"The house",sub:"Naples Park",ll:[-81.8095,26.2655]},
@@ -65,6 +65,33 @@ TRIPS: [
      {date:"2026-12-22",day:"Tue Dec 22",time:"11:00 AM",s:"11:00",e:"11:30",title:"Golf carts due back",note:"Moke America Naples"},
      {date:"2026-12-23",day:"Wed Dec 23",time:"10:00 AM",s:"10:00",e:"10:30",title:"Check out of the house"},
      {date:"2026-12-23",day:"Wed Dec 23",time:"Departs 2:25 PM",s:"14:25",e:"15:00",title:"Flight home: Delta 2400, RSW → MSP",note:"Luke & Margaret. Departs Fort Myers (RSW) 2:25 PM, lands Minneapolis 5:05 PM."}],
+   /* group page: open times and last-minute ideas for each. slot = which open time it fits.
+      resy = Resy venue slug (page links it prefilled with the slot's date and the group size). url = any other booking/ticket link.
+      how = "walk" (walk in / waitlist), "resy", "book" (tickets or online booking), "go" (just show up). */
+   slots:[
+     {id:"sun-dinner",date:"2026-12-20",label:"Sunday dinner",when:"Sun Dec 20 · after golf",note:"Bay House is cancelled, so Sunday night is open."},
+     {id:"tue-afternoon",date:"2026-12-22",label:"Tuesday afternoon",when:"Tue Dec 22 · after Saltleaf golf",note:"Golf carts go back at 11 AM, so plan on the car."},
+     {id:"tue-dinner",date:"2026-12-22",label:"Tuesday dinner",when:"Tue Dec 22 · last night",note:"Last dinner of the trip."},
+     {id:"evening",date:"2026-12-22",label:"Any evening",when:"Sat–Tue nights",note:"After dinner or instead of it."},
+     {id:"wed-breakfast",date:"2026-12-23",label:"Wednesday breakfast",when:"Wed Dec 23 · before 10 AM checkout",note:"Quick and close to the house."}],
+   options:[
+     {id:"bicyclette",slot:"sun-dinner",name:"Bicyclette Cookshop",kind:"Bistro, shareable plates · The Pavilion, 5 min from the house",resy:"bicyclette-cookshop",ll:[-81.8008,26.2534]},
+     {id:"trattoria-angela",slot:"sun-dinner",name:"Trattoria Angela",kind:"Italian · 835 Vanderbilt Beach Rd, The Pavilion",resy:"trattoria-angela",ll:[-81.8006,26.2531]},
+     {id:"j-alexanders",slot:"sun-dinner",name:"J. Alexander's",kind:"American, big booths · 8860 Tamiami Trail N",resy:"j-alexanders-naples",note:"Easy for 7 and something for everyone.",ll:[-81.8013,26.247]},
+     {id:"hampton-social",slot:"sun-dinner",name:"The Hampton Social",kind:"American · Mercato",how:"walk",note:"Waitlist on a busy night; call ahead.",ll:[-81.7997,26.2529]},
+     {id:"lowbrow",slot:"sun-dinner",name:"LowBrow Pizza & Beer",kind:"Pizza · casual",how:"walk",note:"Low-key after a round of golf.",ll:[-81.7684,26.1279]},
+     {id:"vanderbilt-beach",slot:"tue-afternoon",name:"Vanderbilt Beach",kind:"Beach · end of Vanderbilt Beach Rd",how:"go",note:"Closest beach to the house. Paid county parking garage.",ll:[-81.8243,26.2522]},
+     {id:"delnor-wiggins",slot:"tue-afternoon",name:"Delnor-Wiggins Pass State Park",kind:"State park beach · 11135 Gulf Shore Dr N",how:"go",note:"Quieter beach, small per-car entry fee.",ll:[-81.8297,26.2828]},
+     {id:"old-naples",slot:"tue-afternoon",name:"Naples Pier & Third Street South",kind:"Pier, shops and holiday lights · Old Naples",how:"go",note:"Walk the pier, then browse Third Street and Fifth Avenue.",ll:[-81.8075,26.1318]},
+     {id:"barbatella",slot:"tue-dinner",name:"Barbatella",kind:"Italian · 1290 3rd St S, Old Naples",resy:"barbatella-naples",note:"Pairs well with sunset at the pier.",ll:[-81.801,26.1315]},
+     {id:"bar-tulia",slot:"tue-dinner",name:"Tulia Cucina",kind:"Italian · Mercato",resy:"bar-tulia-mercato",ll:[-81.7979,26.2523]},
+     {id:"old-vines",slot:"tue-dinner",name:"Old Vines",kind:"Modern American & wine · Mercato",resy:"old-vines-naples-mercato",ll:[-81.7972,26.2529]},
+     {id:"tacos-home",slot:"tue-dinner",name:"Tacos back at the house",kind:"Takeout from Taqueria San Julian or La Oaxaqueña",how:"go",note:"Cheap, easy, and nobody has to dress up.",ll:[-81.7702,26.12]},
+     {id:"night-lights",slot:"evening",name:"Night Lights in the Garden",kind:"Naples Botanical Garden · 6–10 PM nightly",how:"book",url:"https://www.naplesgarden.org/events/johnsonville-night-lights-in-the-garden/",note:"Holiday light show. About $42 adults, $20 kids 4–17. Buy timed tickets online.",ll:[-81.7765,26.105]},
+     {id:"sunset-cruise",slot:"evening",name:"Sunset cruise on Naples Bay",kind:"Pure Florida · leaves from Naples Bay",how:"book",url:"https://purefl.starboardsuite.com/e/naples-sunset-cruise-74077",note:"About 90 minutes on the water. Book online.",ll:[-81.7865,26.1428]},
+     {id:"beach-sunset",slot:"evening",name:"Sunset at Vanderbilt Beach",kind:"Free · sunset is about 5:40 PM",how:"go",ll:[-81.8243,26.2522]},
+     {id:"sour-dough",slot:"wed-breakfast",name:"Sour & Dough Artisan Bakery",kind:"Bakery & café · The Pavilion",how:"go",note:"Pastries, sandwiches and coffee.",ll:[-81.8003,26.2533]},
+     {id:"peace-love-donuts",slot:"wed-breakfast",name:"Peace Love & Little Donuts",kind:"Mini donuts & coffee · 2622 Tamiami Trail N",how:"go",ll:[-81.7965,26.1725]}],
    food:[
      {id:"syren",name:"The Syren Oyster & Cocktail Bar",kind:"Seafood · $30–90",note:"Fancy",ll:[-81.792,26.1374]},
      {id:"tap42",name:"Tap 42 Craft Kitchen & Bar",kind:"Restaurant · $20–30",ll:[-81.7976,26.2526]},

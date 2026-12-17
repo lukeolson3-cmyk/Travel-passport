@@ -1,11 +1,11 @@
 # Luke's Travel Passport
 
-Upcoming trips on a real map (dark street map + satellite), with a group page and restaurant voting for shared trips.
+Upcoming trips on a real map (dark street map + satellite), with a passcode group page for shared trips (the week at a glance plus last-minute options).
 
 - `public/trips.js`: all trip data. Edit this to add trips, itineraries and restaurants.
 - `public/index.html`: the main passport page.
-- `public/trip.html`: the group page for a shared trip (served at `/naples`).
-- `netlify/functions/votes.mjs`: saves votes in Netlify Blobs. Needs a passcode per trip.
+- `public/trip.html`: the group page for a shared trip (served at `/naples`). Shows the week calendar and the trip's `slots` (open times) with `options` for each; open times drop off after their date.
+- `netlify/functions/votes.mjs`: checks the trip passcode for the group page (it still holds the old vote store, which the page no longer uses).
 
 ## Setup on Netlify
 1. Add new site → Import from GitHub → pick this repo. Build settings come from `netlify.toml`.

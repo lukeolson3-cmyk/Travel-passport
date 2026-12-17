@@ -215,7 +215,7 @@ const renderDetail=()=>{
   }else{
     const plan=t.plan||[],food=t.food||[];
     w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${t.legs[0][0]} – ${t.legs[1][0]}${t.with?" · "+esc(t.with):""} · Stay: ${esc(t.stay)}${t.drive?` · Drive ${t.to} ⇄ ${esc(t.drive.to)}`:""}</p></div>
-      <div class="acts">${t.share?`<a class="back sharebtn" href="${t.share.path}">Group page with voting →</a>`:""}<button type="button" class="back" id="back">All trips</button></div></div>
+      <div class="acts">${t.share?`<a class="back sharebtn" href="${t.share.path}">Family page →</a>`:""}<button type="button" class="back" id="back">All trips</button></div></div>
       <div class="dgrid">
         ${PCAL.has(t)?`<div class="dcol" style="grid-column:1/-1"><h3>Week at a glance</h3>${PCAL.html(t)}</div>`:""}
         <div class="dcol"><h3>Itinerary</h3>${plan.length?`<ol class="days">${(LT=>plan.map((p,i)=>`<li data-k="p${i}"><b>${LT[i]?LT[i]+" · ":""}${esc(p.day)}${p.time?" · "+esc(p.time):""}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join(""))(letters(plan))}</ol>`:`<p class="empty">No itinerary added yet.</p>`}</div>
