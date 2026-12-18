@@ -6,5 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Naples: removed both Bay House dinners (Sun Dec 20, Mon Dec 21); Luke cancelled them
-- Naples family page: voting replaced with "Last-minute options" (open times Sun dinner, Tue afternoon/dinner, any evening, Wed breakfast; Resy links prefilled for 7)
+- Nothing yet (last publish Dec 18)
