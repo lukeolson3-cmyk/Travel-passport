@@ -3,7 +3,7 @@
    ll is [longitude, latitude].
    food[].id must stay the same once people have voted on it (votes are saved under the id). */
 window.PASSPORT = {
-updated: "Dec 12, 2026",
+updated: "Dec 19, 2026",
 AP: {
   MSP:{c:"Minneapolis",ll:[-93.2223,44.8848],cc:"US"},
   AUS:{c:"Austin",ll:[-97.6664,30.1975],cc:"US"},
@@ -20,7 +20,8 @@ AP: {
   KEF:{c:"Reykjavík, Iceland",ll:[-22.6056,63.9850],cc:"IS"},
   ATL:{c:"Atlanta",ll:[-84.4277,33.6407],cc:"US"},
   GSP:{c:"Greenville",ll:[-82.2189,34.8957],cc:"US"},
-  AMS:{c:"Amsterdam",ll:[4.7683,52.3105],cc:"NL"}
+  AMS:{c:"Amsterdam",ll:[4.7683,52.3105],cc:"NL"},
+  LIS:{c:"Lisbon",ll:[-9.1342,38.7742],cc:"PT"}
 },
 TRIPS: [
   {id:"austin",name:"Austin & San Antonio",to:"AUS",c:"#ff6a4d",start:"2026-11-30",end:"2026-12-03",city:"San Antonio TX",
@@ -105,7 +106,8 @@ TRIPS: [
      {id:"sour-dough",name:"Sour & Dough Artisan Bakery",kind:"Bakery & café · 893 Vanderbilt Beach Rd, The Pavilion",note:"Sourdough, French pastries, sandwiches and coffee",ll:[-81.8003,26.2533]},
      {id:"peace-love-donuts",name:"Peace Love & Little Donuts",kind:"Mini donuts & coffee · 2622 Tamiami Trail N",ll:[-81.7965,26.1725]}]},
   {id:"amsterdam-madeira",name:"Amsterdam & Madeira",to:"AMS",c:"#ffd166",start:"2027-01-07",end:"2027-01-15",with:"with Margaret",city:"Amsterdam Netherlands",
-   legs:[["Thu Jan 7","MSP → AMS","3:30 PM – 6:50 AM (+1)","Delta 160"],["Fri Jan 15","AMS → MSP","12:50 PM – 3:06 PM","Delta 163"]],
+   legs:[["Thu Jan 7","MSP → AMS","3:30 PM – 6:50 AM (+1)","Delta 160"],["Fri Jan 8","AMS → LIS","8:30 AM – 10:30 AM","KLM 1579"],["Fri Jan 15","AMS → MSP","12:50 PM – 3:06 PM","Delta 163"]],
+   segs:[["MSP","AMS"],["AMS","LIS"],["AMS","MSP"]],
    stay:"Lodging to be booked",plan:[],food:[]},
   {id:"costa-rica",name:"Costa Rica",to:"LIR",c:"#7ee081",start:"2027-01-08",end:"2027-01-14",with:"with Margaret",city:"Guanacaste Costa Rica",
    legs:[["Fri Jan 8","MSP → LIR","7:00 AM – 12:35 PM","Delta 1926"],["Thu Jan 14","LIR → MSP","1:50 PM – 7:24 PM","Delta 1812"]],

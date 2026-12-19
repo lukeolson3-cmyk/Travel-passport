@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Nothing yet (last publish Dec 18)
+- Dec 19: Amsterdam & Madeira trip gets KLM 1579 AMS → LIS (Fri Jan 8, 8:30–10:30 AM), Lisbon added to airports and map route; upcoming trips can now set their own `segs` (index.html).
