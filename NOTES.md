@@ -7,3 +7,4 @@
 
 ## Waiting to publish (on `pending`)
 - Dec 19: Amsterdam & Madeira trip gets KLM 1579 AMS → LIS (Fri Jan 8, 8:30–10:30 AM), Lisbon added to airports and map route; upcoming trips can now set their own `segs` (index.html).
+- Dec 19: Amsterdam & Madeira trip gets easyJet 7621 LIS → FNC (Sun Jan 10, 7:00–8:50 AM); Funchal added to airports and map route.
