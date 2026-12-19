@@ -6,6 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Dec 19: Amsterdam & Madeira trip gets KLM 1579 AMS → LIS (Fri Jan 8, 8:30–10:30 AM), Lisbon added to airports and map route; upcoming trips can now set their own `segs` (index.html).
-- Dec 19: Amsterdam & Madeira trip gets easyJet 7621 LIS → FNC (Sun Jan 10, 7:00–8:50 AM); Funchal added to airports and map route.
-- Dec 19: Amsterdam & Madeira trip gets Transavia 6636 FNC → AMS (Thu Jan 14, 10:20 AM–3:30 PM) and its map route.
+- Nothing yet (last publish Dec 19)
