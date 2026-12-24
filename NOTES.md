@@ -6,5 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Naples wrap-up: rated meals (Legends 4, Tony's N.Y. Pizza 6.5, Tap 42 7, M Waterfront Grille 7.5) replace the food ideas list; family page intro now past tense; Syren stop removed (did not go)
-- Last publish: Dec 19
+- Nothing yet (last publish Dec 24)
