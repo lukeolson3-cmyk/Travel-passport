@@ -102,9 +102,6 @@ TRIPS: [
    legs:[["Thu Jan 7","MSP → AMS","3:30 PM – 6:50 AM (+1)","Delta 160"],["Fri Jan 8","AMS → LIS","8:30 AM – 10:30 AM","KLM 1579"],["Sun Jan 10","LIS → FNC","7:00 AM – 8:50 AM","easyJet 7621"],["Thu Jan 14","FNC → AMS","10:20 AM – 3:30 PM","Transavia 6636"],["Fri Jan 15","AMS → MSP","12:50 PM – 3:06 PM","Delta 163"]],
    segs:[["MSP","AMS"],["AMS","LIS"],["LIS","FNC"],["FNC","AMS"],["AMS","MSP"]],
    stay:"Lodging to be booked",plan:[],food:[]},
-  {id:"costa-rica",name:"Costa Rica",to:"LIR",c:"#7ee081",start:"2027-01-08",end:"2027-01-14",with:"with Margaret",city:"Guanacaste Costa Rica",
-   legs:[["Fri Jan 8","MSP → LIR","7:00 AM – 12:35 PM","Delta 1926"],["Thu Jan 14","LIR → MSP","1:50 PM – 7:24 PM","Delta 1812"]],
-   stay:"Lodging to be booked",plan:[],food:[]},
   {id:"las-vegas",name:"Las Vegas",to:"LAS",c:"#b9a2ff",start:"2027-02-16",end:"2027-02-20",city:"Las Vegas NV",
    legs:[["Tue Feb 16","MSP → LAS","6:00 AM – 7:36 AM","Delta 2261"],["Sat Feb 20","LAS → MSP","6:30 AM – 11:32 AM","Delta 1282"]],
    stay:"Hotel to be booked",plan:[],food:[]}
