@@ -55,6 +55,7 @@ TRIPS: [
    stayPin:{name:"The house",sub:"Naples Park",ll:[-81.8095,26.2655]},
    /* plan: confirmed things only. date = day it shows on; s/e = start/end ("HH:MM", 24h) for the week grid; time = how the time reads. */
    plan:[
+     {date:"2026-12-19",day:"Sat Dec 19",time:"7:00 AM",s:"07:00",e:"07:30",title:"Park at MSP Airport",note:"Terminal 1 ramp, reserved through Wed Dec 23"},
      {date:"2026-12-19",day:"Sat Dec 19",time:"11:00 AM",s:"11:00",e:"11:30",title:"Golf carts start",note:"2 six-seat golf carts from Moke America Naples, through Tue Dec 22 11 AM"},
      {date:"2026-12-19",day:"Sat Dec 19",time:"Lands 1:22 PM",s:"13:22",e:"14:00",title:"Flight in: Delta 2400, MSP → RSW",note:"Luke & Margaret. Departs Minneapolis 8:55 AM, lands Fort Myers (RSW) 1:22 PM."},
      {date:"2026-12-19",day:"Sat Dec 19",time:"4:00 PM",s:"16:00",e:"16:30",title:"Check in at the house",note:"Naples Park"},
