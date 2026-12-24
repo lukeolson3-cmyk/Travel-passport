@@ -7,3 +7,4 @@
 
 ## Waiting to publish (on `pending`)
 - Remove the cancelled Costa Rica trip (Jan 8–14)
+- Naples: MSP Terminal 1 parking added to the plan
