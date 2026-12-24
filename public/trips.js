@@ -3,7 +3,7 @@
    ll is [longitude, latitude].
    food[].id must stay the same once people have voted on it (votes are saved under the id). */
 window.PASSPORT = {
-updated: "Dec 19, 2026",
+updated: "Dec 24, 2026",
 AP: {
   MSP:{c:"Minneapolis",ll:[-93.2223,44.8848],cc:"US"},
   AUS:{c:"Austin",ll:[-97.6664,30.1975],cc:"US"},
@@ -49,7 +49,7 @@ TRIPS: [
      {id:"martannes",name:"MartAnne's",kind:"Breakfast · 112 E Route 66, Flagstaff",rating:7,note:"Fri Dec 11, breakfast.",ll:[-111.6491,35.1977]},
      {id:"bad-jimmys",name:"Bad Jimmy's",kind:"Smash burgers · 6101 N 7th St, Phoenix",rating:9,note:"Fri Dec 11, lunch.",ll:[-112.0647,33.5258]}]},
   {id:"naples",name:"Naples, family trip",to:"RSW",c:"#4cc9f0",start:"2026-12-19",end:"2026-12-23",with:"with Margaret",city:"Naples FL",
-   share:{path:"/naples",title:"Naples family trip",blurb:"Dec 19–23 at the house in Naples Park. Here's what's booked, plus last-minute ideas for the open times. Tell Luke what sounds good.",group:7},
+   share:{path:"/naples",title:"Naples family trip",blurb:"Dec 19–23 at the house in Naples Park. Here's how the week looked.",group:7},
    legs:[["Sat Dec 19","MSP → RSW","8:55 AM – 1:22 PM","Delta 2400"],["Wed Dec 23","RSW → MSP","2:25 PM – 5:05 PM","Delta 2400"]],
    stay:"Family house in Naples",car:"Rental car",drive:{to:"Naples",ll:[-81.7948,26.142]},
    stayPin:{name:"The house",sub:"Naples Park",ll:[-81.8095,26.2655]},
@@ -95,17 +95,10 @@ TRIPS: [
      {id:"sour-dough",slot:"wed-breakfast",name:"Sour & Dough Artisan Bakery",kind:"Bakery & café · The Pavilion",how:"go",note:"Pastries, sandwiches and coffee.",ll:[-81.8003,26.2533]},
      {id:"peace-love-donuts",slot:"wed-breakfast",name:"Peace Love & Little Donuts",kind:"Mini donuts & coffee · 2622 Tamiami Trail N",how:"go",ll:[-81.7965,26.1725]}],
    food:[
-     {id:"syren",name:"The Syren Oyster & Cocktail Bar",kind:"Seafood · $30–90",note:"Fancy",ll:[-81.792,26.1374]},
-     {id:"tap42",name:"Tap 42 Craft Kitchen & Bar",kind:"Restaurant · $20–30",ll:[-81.7976,26.2526]},
-     {id:"hampton-social",name:"The Hampton Social",kind:"American · $30–80",ll:[-81.7997,26.2529]},
-     {id:"oasis",name:"The Oasis",kind:"Restaurant · $10–30",ll:[-81.7987,26.2106]},
-     {id:"lowbrow",name:"LowBrow Pizza & Beer",kind:"Pizza · $20–30",ll:[-81.7684,26.1279]},
-     {id:"la-oaxaquena",name:"La Oaxaqueña Taqueria and Grocery",kind:"Taqueria & grocery",ll:[-81.7721,26.1389]},
-     {id:"san-julian",name:"Taqueria San Julian",kind:"Mexican · $10–20",ll:[-81.7702,26.12]},
-     {id:"lake-park-diner",name:"Lake Park Diner",kind:"New American · $20–30",ll:[-81.7962,26.1565]},
-     {id:"seventh-south",name:"Seventh South Waterfront",kind:"Restaurant · $50–100",ll:[-81.771,26.1251]},
-     {id:"sour-dough",name:"Sour & Dough Artisan Bakery",kind:"Bakery & café · 893 Vanderbilt Beach Rd, The Pavilion",note:"Sourdough, French pastries, sandwiches and coffee",ll:[-81.8003,26.2533]},
-     {id:"peace-love-donuts",name:"Peace Love & Little Donuts",kind:"Mini donuts & coffee · 2622 Tamiami Trail N",ll:[-81.7965,26.1725]}]},
+     {id:"legends",name:"Legends Sports Bar & Lounge",kind:"Sports bar · 8955 Tamiami Trail N, The Pavilion",rating:4,note:"Sat Dec 19, dinner.",ll:[-81.8013,26.2538]},
+     {id:"tonys-ny-pizza",name:"Tony's N.Y. Pizza",kind:"Pizza · 875 Vanderbilt Beach Rd, The Pavilion",rating:6.5,note:"Sun Dec 20, takeout.",ll:[-81.8004,26.2530]},
+     {id:"tap42",name:"Tap 42 Craft Kitchen & Bar",kind:"American · 9118 Strada Pl, Mercato",rating:7,note:"Mon Dec 21, dinner.",ll:[-81.7976,26.2526]},
+     {id:"m-waterfront",name:"M Waterfront Grille",kind:"Contemporary American · 4300 Gulf Shore Blvd N",rating:7.5,note:"Tue Dec 22, dinner.",ll:[-81.8123,26.1976]}]},
   {id:"amsterdam-madeira",name:"Amsterdam & Madeira",to:"AMS",c:"#ffd166",start:"2027-01-07",end:"2027-01-15",with:"with Margaret",city:"Amsterdam Netherlands",
    legs:[["Thu Jan 7","MSP → AMS","3:30 PM – 6:50 AM (+1)","Delta 160"],["Fri Jan 8","AMS → LIS","8:30 AM – 10:30 AM","KLM 1579"],["Sun Jan 10","LIS → FNC","7:00 AM – 8:50 AM","easyJet 7621"],["Thu Jan 14","FNC → AMS","10:20 AM – 3:30 PM","Transavia 6636"],["Fri Jan 15","AMS → MSP","12:50 PM – 3:06 PM","Delta 163"]],
    segs:[["MSP","AMS"],["AMS","LIS"],["LIS","FNC"],["FNC","AMS"],["AMS","MSP"]],
