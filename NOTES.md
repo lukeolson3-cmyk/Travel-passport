@@ -6,5 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Remove the cancelled Costa Rica trip (Jan 8–14)
-- Naples: MSP Terminal 1 parking added to the plan
+- Nothing yet (last publish Dec 26)
