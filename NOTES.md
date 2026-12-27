@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Amsterdam & Madeira: rental car in Madeira, Lisbon hotel (last publish Dec 26)
+- Amsterdam & Madeira: rental car in Madeira, Lisbon hotel, Funchal hotel (last publish Dec 26)
