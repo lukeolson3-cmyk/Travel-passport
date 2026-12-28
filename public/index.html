@@ -214,7 +214,7 @@ const renderDetail=()=>{
     <div class="dcol"><h3>Stay & car</h3>${t.stay||t.car?`<ol class="days">${t.stay?`<li><b>Stay</b><span>${esc(t.stay)}</span></li>`:""}${t.car?`<li><b>Car</b><span>${esc(t.car)}</span></li>`:""}</ol>`:`<p class="empty">Nothing else on record.</p>`}</div></div>`;
   }else{
     const plan=t.plan||[],food=t.food||[];
-    w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${t.legs[0][0]} – ${t.legs[1][0]}${t.with?" · "+esc(t.with):""} · Stay: ${esc(t.stay)}${t.drive?` · Drive ${t.to} ⇄ ${esc(t.drive.to)}`:""}</p></div>
+    w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${t.legs[0][0]} – ${fmtD(t.end)}${t.with?" · "+esc(t.with):""} · Stay: ${esc(t.stay)}${t.drive?` · Drive ${t.to} ⇄ ${esc(t.drive.to)}`:""}</p></div>
       <div class="acts"><button type="button" class="back" id="back">All trips</button></div></div>
       <div class="dgrid">
         ${PCAL.has(t)?`<div class="dcol" style="grid-column:1/-1"><h3>Week at a glance</h3>${PCAL.html(t)}</div>`:""}

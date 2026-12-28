@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Nothing (last publish Dec 28)
+- Amsterdam & Madeira: trip heading now ends Fri Jan 15 (last publish Dec 28)
