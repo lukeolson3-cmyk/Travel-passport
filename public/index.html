@@ -17,7 +17,7 @@
       <div>
         <h1>Luke's travel passport</h1>
         <p class="sub" id="sub"></p>
-        <div class="seg" role="group" aria-label="Which trips"><button type="button" data-v="up" aria-pressed="true">Upcoming</button><button type="button" data-v="2026" aria-pressed="false">2026</button></div>
+        <div class="seg" role="group" aria-label="Which trips"><button type="button" data-v="up" aria-pressed="true">Upcoming</button><button type="button" data-v="2026" aria-pressed="false">2026</button><button type="button" data-v="2025" aria-pressed="false">2025</button><button type="button" data-v="vs" aria-pressed="false">2025 vs 2026</button></div>
       </div>
       <div class="next" id="next" aria-live="polite"></div>
     </div>
@@ -47,7 +47,7 @@
 <script src="/cal.js"></script>
 <script>
 {
-const {AP,TRIPS,PAST,updated}=window.PASSPORT;
+const {AP,HOTELS,TRIPS,PAST,updated}=window.PASSPORT;
 const {ll,arc,numIcon,houseIcon,dotIcon,esc,mapsUrl,letters}=PMAP;
 document.getElementById("foot").textContent=`Updated ${updated}. Times are local to each airport.`;
 
@@ -59,12 +59,17 @@ const today=new Date();today.setHours(12,0,0,0);
 const RAMP=["#4cc9f0","#7ee081","#ffd166","#ff8fc0","#ff6a4d"];
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const ramp=t=>{t=Math.max(0,Math.min(1,t));const n=RAMP.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,a=hex(RAMP[i]),b=hex(RAMP[i+1]);return "#"+a.map((v,k)=>Math.round(v+(b[k]-v)*f).toString(16).padStart(2,"0")).join("")};
-const doy=s=>(d(s)-d("2026-01-01"))/DAY/365;
+const doy=s=>(d(s)-d(s.slice(0,4)+"-01-01"))/DAY/365;
 PAST.forEach(t=>{t.past=true;t.c=ramp(doy(t.start));t.legs=t.f.map(([dt,a,b])=>[fmtD(dt),`${a} → ${b}`,"",""]);t.segs=t.f.map(x=>[x[1],x[2]])});
 TRIPS.forEach(t=>{t.segs=t.segs||[["MSP",t.to],[t.to,"MSP"]]});
 const ALL=PAST.concat(TRIPS);
+/* compare view: one fixed colour per year */
+const YC={2025:"#d95926",2026:"#3987e5"},YRS=["2025","2026"];
+const yr=t=>t.start.slice(0,4),yearTrips=y=>ALL.filter(t=>yr(t)===y);
+const col=t=>view==="vs"?YC[yr(t)]:t.c;
 let view="up",sel=null;
-const vis=()=>view==="up"?TRIPS:ALL.filter(t=>t.start.startsWith("2026"));
+const vis=()=>view==="up"?TRIPS:view==="vs"?ALL.filter(t=>YC[yr(t)]):yearTrips(view);
+const viewOf=t=>t.past?yr(t):"up";
 const byId=id=>ALL.find(t=>t.id===id);
 const status=t=>{const s=d(t.start),e=d(t.end);if(today<s)return"up";if(today<=e)return"now";return"past"};
 const until=t=>Math.round((d(t.start)-today)/DAY);
@@ -75,15 +80,23 @@ const tripMi=t=>t.segs.reduce((s,[a,b])=>s+miles(AP[a].ll,AP[b].ll),0);
 const nightsOf=t=>Math.round((d(t.end)-d(t.start))/DAY);
 
 /* stats */
+const sumUp=V=>{
+  const segs=V.flatMap(t=>t.segs),ap=new Set(segs.flat().concat("MSP"));
+  const cc=new Set([...ap].map(k=>AP[k].cc));V.forEach(t=>(t.stays||[]).forEach(([k])=>cc.add(HOTELS[k].cc||"US")));
+  return {trips:V.length,flights:segs.length,miles:V.reduce((s,t)=>s+tripMi(t),0),airports:ap.size,countries:cc.size,nights:V.reduce((s,t)=>s+nightsOf(t),0)};
+};
+const STAT=[["trips","Trips"],["flights","Flights"],["miles","Miles flown"],["airports","Airports"],["countries","Countries"],["nights","Nights away"]];
 const renderStats=()=>{
-  const V=vis(),segs=V.flatMap(t=>t.segs);
-  const ap=new Set(segs.flat());V.forEach(t=>ap.add(t.to));ap.add("MSP");
-  const totMi=V.reduce((s,t)=>s+tripMi(t),0),nights=V.reduce((s,t)=>s+nightsOf(t),0);
-  const ctry=new Set([...ap].map(k=>AP[k].cc)).size,done=V.filter(t=>status(t)==="past").length;
-  const stats=[[V.length,"Trips"],[segs.length,"Flights"],[totMi.toLocaleString(),"Miles flown"],[ap.size,"Airports"],[ctry,ctry===1?"Country":"Countries"],[nights,"Nights away"]];
-  document.getElementById("stats").innerHTML=stats.map(([v,k])=>`<div class="stat"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
-  document.getElementById("sub").textContent=view==="up"?`Winter 2026–27 · ${TRIPS.length} trips out of Minneapolis`:`2026 · ${done} trips taken, ${V.length-done} still to go`;
-  document.getElementById("th").textContent=view==="up"?"Trips":"2026, month by month";
+  const V=vis(),el=document.getElementById("stats"),sub=document.getElementById("sub"),th=document.getElementById("th");
+  if(view==="vs"){
+    const S=YRS.map(y=>sumUp(yearTrips(y)));
+    el.innerHTML=STAT.map(([k,n])=>`<div class="stat two"><div class="k">${n}</div>${YRS.map((y,i)=>`<div class="yv"><span><i style="background:${YC[y]}"></i>${y}</span><b>${S[i][k].toLocaleString()}</b></div>`).join("")}</div>`).join("");
+    sub.textContent="Every flight and overnight stay, one year on top of the other";th.textContent="2025 vs 2026";return;
+  }
+  const S=sumUp(V),done=V.filter(t=>status(t)==="past").length,left=V.length-done;
+  el.innerHTML=STAT.map(([k,n])=>`<div class="stat"><div class="v">${S[k].toLocaleString()}</div><div class="k">${k==="countries"&&S[k]===1?"Country":n}</div></div>`).join("");
+  sub.textContent=view==="up"?`Winter 2026–27 · ${TRIPS.length} trips out of Minneapolis`:`${view} · ${done} trips taken${left?`, ${left} still to go`:""}`;
+  th.textContent=view==="up"?"Trips":`${view}, month by month`;
 };
 
 /* next trip chip */
@@ -94,34 +107,52 @@ else nextEl.style.display="none";
 
 /* trip cards */
 const tripsEl=document.getElementById("trips");
+const stayText=t=>{const n=[...new Set((t.stays||[]).map(([k])=>HOTELS[k].n))];return t.stay||(n.length>2?`${n.length} places`:n.join(" · "))};
+/* compare view: flights per month for both years, then which airports they share */
+const renderCompare=()=>{
+  const F=YRS.map(y=>MO.map((_,m)=>yearTrips(y).flatMap(t=>t.f||t.segs.map(()=>[t.start])).filter(x=>+x[0].slice(5,7)===m+1&&x[0].startsWith(y)).length));
+  const max=Math.max(...F.flat()),ap=YRS.map(y=>new Set(yearTrips(y).flatMap(t=>t.segs.flat()).filter(k=>k!=="MSP")));
+  const only=(a,b)=>[...a].filter(k=>!b.has(k)),chips=l=>l.length?l.sort().map(k=>`<span class="chip"><b>${k}</b> ${esc(AP[k].c)}</span>`).join(""):`<span class="empty">None</span>`;
+  const key=YRS.map(y=>`<span><i style="background:${YC[y]}"></i>${y}</span>`).join("");
+  tripsEl.innerHTML=`<div class="dcol cmp"><div class="cmph"><h3>Flights each month</h3><div class="key">${key}</div></div>
+    <div class="bars">${MO.map((m,i)=>`<div class="mo" tabindex="0" aria-label="${m}: ${F[0][i]} flights in 2025, ${F[1][i]} in 2026"><div class="pair">${YRS.map((y,j)=>`<i style="height:${F[j][i]/max*100}%;background:${YC[y]}"></i>`).join("")}</div><span>${m}</span><div class="tip">${YRS.map((y,j)=>`<div><i style="background:${YC[y]}"></i>${y} <b>${F[j][i]}</b></div>`).join("")}</div></div>`).join("")}</div></div>
+    <div class="dcol cmp"><h3>Airports besides MSP</h3><div class="aps"><div><h4>Both years</h4>${chips(only(ap[0],new Set(only(ap[0],ap[1]))))}</div><div><h4><i style="background:${YC[2025]}"></i>Only 2025</h4>${chips(only(ap[0],ap[1]))}</div><div><h4><i style="background:${YC[2026]}"></i>Only 2026</h4>${chips(only(ap[1],ap[0]))}</div></div></div>`;
+};
 const renderCards=()=>{
+  if(view==="vs")return renderCompare();
   tripsEl.innerHTML=vis().map(t=>{
-    const st=status(t),a=AP[t.to],nn=nightsOf(t);
+    const st=status(t),a=AP[t.to],nn=nightsOf(t),stay=stayText(t);
     const tag=st==="past"?(t.past?MO[d(t.start).getMonth()]:"Done"):st==="now"?"Traveling now":fmtUntil(until(t));
     const via=t.segs.length>2?`<em>via ${[...new Set(t.segs.map(x=>x[1]))].filter(k=>k!=="MSP"&&k!==t.to).join(", ")}</em>`:"";
     const more=(t.plan||[]).length||(t.food||[]).length;
     return `<article class="pass ${st==="past"?"past":""}" style="--c:${t.c}" data-id="${t.id}" tabindex="0" aria-label="${esc(t.name)}">
-      <div class="ph"><div><h3>${esc(t.name)}</h3><div class="when">${t.legs[0][0]} – ${fmtD(t.end)} · ${nn} ${nn===1?"night":"nights"}${t.with?" · "+esc(t.with):""}</div></div><span class="tag">${tag}</span></div>
-      <div class="route-row"><div class="big">MSP<small>Minneapolis</small></div><div class="track">${via}</div><div class="big r">${t.to}<small>${esc(a.c)}</small></div></div>
+      <div class="ph"><div><h3>${esc(t.name)}</h3><div class="when">${fmtD(t.start)} – ${fmtD(t.end)} · ${nn} ${nn===1?"night":"nights"}${t.with?" · "+esc(t.with):""}</div></div><span class="tag">${tag}</span></div>
+      ${t.road?`<div class="route-row road"><div class="big">Road trip</div></div>`:`<div class="route-row"><div class="big">MSP<small>Minneapolis</small></div><div class="track">${via}</div><div class="big r">${t.to}<small>${esc(a.c)}</small></div></div>`}
       <div class="perf"></div>
       <div class="legs">${t.legs.map(l=>`<div class="leg"><span class="d">${l[0].replace(/^\w+ /,"")}</span><span>${l[1]}<span class="f">${l[3]}</span></span><span class="t">${l[2]}</span></div>`).join("")}</div>
-      <div class="extra">${t.stay?`<span>Stay <b>${esc(t.stay)}</b></span>`:""}${t.car?`<span>Car <b>${esc(t.car)}</b></span>`:""}${t.drive?`<span>Drive <b>${t.to} ⇄ ${esc(t.drive.to)}</b></span>`:""}<span>${tripMi(t).toLocaleString()} mi flown</span><span class="open">${more?"See plans":t.past?"Show route":"Open trip"} →</span></div>
+      <div class="extra">${stay?`<span>Stay <b>${esc(stay)}</b></span>`:""}${t.car?`<span>Car <b>${esc(t.car)}</b></span>`:""}${t.drive?`<span>Drive <b>${t.to} ⇄ ${esc(t.drive.to)}</b></span>`:""}${t.drove?`<span>Drove <b>${esc(t.drove)}</b></span>`:""}${t.road?"":`<span>${tripMi(t).toLocaleString()} mi flown</span>`}<span class="open">${more?"See plans":t.past?"Show route":"Open trip"} →</span></div>
     </article>`}).join("");
 };
 
 /* legend */
 const legEl=document.getElementById("legend");
 const allBtn=document.createElement("button");allBtn.type="button";allBtn.className="allbtn";allBtn.textContent="All trips";allBtn.hidden=true;
+/* year views can sit close on the U.S. (where most trips are) or pull back to everything */
+const zoomBtn=document.createElement("button");zoomBtn.type="button";
+let near=false;
 const renderLegend=()=>{
   legEl.innerHTML=view==="up"?TRIPS.map(t=>`<button type="button" data-id="${t.id}" aria-pressed="false" style="color:${t.c}"><i style="background:${t.c}"></i><span style="color:var(--ink)">${t.to}</span></button>`).join("")
+    :view==="vs"?`<div class="ramp yrs">${YRS.map(y=>`<span><i style="background:${YC[y]}"></i>${y}</span>`).join("")}</div>`
     :`<div class="ramp"><span>Jan</span><i style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(ramp).join(",")})"></i><span>Dec</span></div>`;
+  legEl.insertAdjacentHTML("beforeend",`<div class="ramp yrs"><span><i class="sq"></i>Overnight stay</span></div>`);
+  if(view!=="up"){zoomBtn.textContent=near?"Show whole map":"Zoom to U.S.";legEl.append(zoomBtn)}
   legEl.prepend(allBtn);
 };
 
 /* map */
 const fig=document.getElementById("fig");
-const map=PMAP.create(document.getElementById("map"));
-const routes=L.layerGroup().addTo(map),apts=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);
+const map=PMAP.create(document.getElementById("map"),{minZoom:1});
+const routes=L.layerGroup().addTo(map),apts=L.layerGroup().addTo(map),beds=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);
 const pinRefs=new Map();
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* motion: routes draw out from home in trip order, airports pop in as each route lands,
@@ -132,37 +163,51 @@ const animate=(layer,cls,delay)=>{const el=layer instanceof Element?layer:layer.
   el.classList.remove(cls);void el.getBoundingClientRect();el.style.animationDelay=delay.toFixed(2)+"s";el.classList.add(cls);
   el.addEventListener("animationend",()=>{el.classList.remove(cls);el.style.animationDelay=""},{once:true})};
 const drawRoutes=()=>{
-  routes.clearLayers();apts.clearLayers();
-  const V=vis(),used=new Map([["MSP",[]]]),land=new Map([["MSP",0]]);
+  routes.clearLayers();apts.clearLayers();beds.clearLayers();tags=[];
+  const vs=view==="vs",V=vis(),used=new Map([["MSP",[]]]),land=new Map([["MSP",0]]);
   const gap=Math.min(.22,1.4/Math.max(1,V.length));
   V.forEach((t,ti)=>{
     const seen=new Set(),t0=.15+ti*gap;let si=0;
     t.segs.forEach(([A,B])=>{const key=[A,B].sort().join();if(seen.has(key))return;seen.add(key);
       if(Math.abs(AP[A].ll[0]-AP[B].ll[0])<1&&Math.abs(AP[A].ll[1]-AP[B].ll[1])<1)return;
       const [p,q]=A==="MSP"||B!=="MSP"?[A,B]:[B,A];
-      const pts=arc(AP[p].ll,AP[q].ll);
-      const g=L.polyline(pts,{color:t.c,weight:10,opacity:.18,className:`glow t-${t.id}`,interactive:false}).addTo(routes);
-      const r=L.polyline(pts,{color:t.c,weight:2.5,opacity:1,className:`route t-${t.id}`}).on("click",()=>pick(t.id)).addTo(routes);
-      L.polyline(pts,{color:t.c,weight:4,opacity:1,lineCap:"round",className:`flow t-${t.id}`,interactive:false}).addTo(routes).getElement()?.setAttribute("pathLength","1");
+      const pts=arc(AP[p].ll,AP[q].ll,vs&&yr(t)==="2025"?.27:undefined);
+      const g=L.polyline(pts,{color:col(t),weight:10,opacity:.18,className:`glow t-${t.id}`,interactive:false}).addTo(routes);
+      const r=L.polyline(pts,{color:col(t),weight:2.5,opacity:1,className:`route t-${t.id}`}).on("click",()=>pick(t.id)).addTo(routes);
+      L.polyline(pts,{color:col(t),weight:4,opacity:1,lineCap:"round",className:`flow t-${t.id}`,interactive:false}).addTo(routes).getElement()?.setAttribute("pathLength","1");
       if(!reduce){const dl=t0+si*.35;[g,r].forEach(x=>animate(x,"draw",dl));
         if(!land.has(q)||land.get(q)>dl+DRAW)land.set(q,dl+DRAW*.85);si++}
     });
     if(t.drive&&!t.past){
-      const dl=L.polyline([ll(AP[t.to].ll),ll(t.drive.ll)],{color:t.c,weight:3,dashArray:"1 8",lineCap:"round",className:`route t-${t.id}`,interactive:false}).addTo(routes);
-      const dm=L.marker(ll(t.drive.ll),{icon:dotIcon(t.c),keyboard:false}).bindTooltip(esc(t.drive.to),{permanent:view==="up",direction:"left",className:"lbl",offset:[-8,0]}).addTo(apts);
+      const dl=L.polyline([ll(AP[t.to].ll),ll(t.drive.ll)],{color:col(t),weight:3,dashArray:"1 8",lineCap:"round",className:`route t-${t.id}`,interactive:false}).addTo(routes);
+      const dm=L.marker(ll(t.drive.ll),{icon:dotIcon(col(t)),keyboard:false}).bindTooltip(esc(t.drive.to),{permanent:view==="up",direction:"left",className:"lbl",offset:[-8,0]}).addTo(apts);
       if(!reduce){const at=t0+DRAW;animate(dl,"fadein",at);animate(dm.getElement().firstChild,"pop",at+.3);const tt=dm.getTooltip()?.getElement();if(tt)animate(tt,"fadein",at+.4)}
     }
-    new Set([...t.segs.flat(),t.to]).forEach(k=>{if(k==="MSP")return;if(!used.has(k))used.set(k,[]);used.get(k).push(t)});
+    new Set([...t.segs.flat(),...(t.to?[t.to]:[])]).forEach(k=>{if(k==="MSP")return;if(!used.has(k))used.set(k,[]);used.get(k).push(t)});
   });
   [...used.keys()].forEach(k=>{
     const a=AP[k],ts=used.get(k),t=ts.find(x=>x.to===k)||ts[0],hm=k==="MSP";
-    const m=L.marker(ll(a.ll),{icon:dotIcon(hm?"#fff":t.c,hm),title:`${k} · ${a.c}`,keyboard:false});
+    const m=L.marker(ll(a.ll),{icon:dotIcon(hm?"#fff":vs&&new Set(ts.map(yr)).size>1?"#c9d2dc":col(t),hm),title:`${k} · ${a.c}`,keyboard:false});
     m.bindTooltip(`${k}${view==="up"?`<small>${hm?"Home":esc(a.c)}</small>`:""}`,{permanent:true,direction:"right",className:"lbl",offset:[8,0]});
     if(!hm)m.on("click",()=>pick((ts.find(x=>x.to===k)||ts[0]).id));
-    m.addTo(apts);
+    m.addTo(apts);{const el=m.getTooltip()?.getElement();if(el)tags.push([el,hm?1e9:ts.length])}
     if(!reduce){const at=land.get(k)??.15;animate(m.getElement().firstChild,"pop",at);const tt=m.getTooltip()?.getElement();if(tt)animate(tt,"fadein",at+.15)}
   });
+  tags.sort((a,b)=>b[1]-a[1]);tidyLabels();
+  drawBeds();
   paint();
+};
+/* one small square per place stayed; repeat stays share a square and list every visit */
+const drawBeds=()=>{
+  const by=new Map();
+  vis().forEach(t=>(t.stays||[]).forEach(([k,a,b])=>{if(!by.has(k))by.set(k,[]);by.get(k).push({t,a,b})}));
+  const night=(a,b)=>{const n=Math.round((d(b)-d(a))/DAY);return `${n} ${n===1?"night":"nights"}`},day=s=>`${MO[+s.slice(5,7)-1]} ${+s.slice(8)}`;
+  by.forEach((V,k)=>{
+    const h=HOTELS[k],cs=[...new Set(V.map(v=>col(v.t)))],bg=view==="vs"&&cs.length>1?`linear-gradient(90deg,${cs[0]} 50%,${cs[1]} 50%)`:cs[cs.length-1];
+    const icon=L.divIcon({className:`bed ${[...new Set(V.map(v=>"b-"+v.t.id))].join(" ")}`,html:`<span style="background:${bg}"></span>`,iconSize:[20,20],iconAnchor:[10,10]});
+    const list=V.map(v=>`<span class="v">${day(v.a)} – ${day(v.b)}, ${yr(v.t)} · ${night(v.a,v.b)}</span>`).join("<br>");
+    L.marker(ll(h.ll),{icon,title:h.n,zIndexOffset:-500,riseOnHover:true}).bindPopup(`<b>${esc(h.n)}</b>${list}${h.area?`<br><span class="v">Pin shows the area, not the address</span>`:""}`,{autoPanPaddingTopLeft:[12,56],autoPanPaddingBottomRight:[56,12]}).addTo(beds);
+  });
 };
 const pinPts=t=>(t.food||[]).concat(t.plan||[]).filter(x=>x.ll).map(x=>ll(x.ll));
 const drawPins=()=>{
@@ -176,10 +221,10 @@ const drawPins=()=>{
     const m=L.marker(ll(p.ll),{icon:numIcon(LT[i],"#fff"),title:p.title}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(pins);pinRefs.set("p"+i,m)});
   if(t.stayPin)L.marker(ll(t.stayPin.ll),{icon:houseIcon(),title:t.stayPin.name,zIndexOffset:1000}).bindTooltip(`${esc(t.stayPin.name)}<small>${esc(t.stayPin.sub||"")}</small>`,{permanent:true,direction:"left",className:"lbl",offset:[-16,0]}).addTo(pins);
 };
-const overBounds=()=>{const pts=[ll(AP.MSP.ll)];vis().forEach(t=>t.segs.flat().concat(t.to).forEach(k=>pts.push(ll(AP[k].ll))));return L.latLngBounds(pts)};
+const overBounds=()=>{const pts=[ll(AP.MSP.ll)];vis().forEach(t=>{t.segs.flat().concat(t.to||[]).forEach(k=>pts.push(ll(AP[k].ll)));(t.stays||[]).forEach(([k])=>pts.push(ll(HOTELS[k].ll)))});const us=pts.filter(([a,b])=>a>24&&a<50&&b>-126&&b<-66);return L.latLngBounds(near&&view!=="up"?us:pts)};
 const tripBounds=t=>{
   const home=ll(AP.MSP.ll);
-  if(t.past)return L.latLngBounds([home,...t.segs.flat().map(k=>ll(AP[k].ll))]);
+  if(t.past)return L.latLngBounds([home,...t.segs.flat().map(k=>ll(AP[k].ll)),...(t.stays||[]).map(([k])=>ll(HOTELS[k].ll))]);
   const pp=pinPts(t);
   if(pp.length)return L.latLngBounds(pp.concat(t.stayPin?[ll(t.stayPin.ll)]:[]));
   return L.latLngBounds([ll(AP[t.to].ll)].concat(t.drive?[ll(t.drive.ll)]:[]));
@@ -188,12 +233,18 @@ const frame=()=>{
   const t=byId(sel),small=fig.clientWidth<560;
   const b=t?tripBounds(t):overBounds();
   const pad=small?[24,24]:[60,60];
-  const opts={padding:pad,maxZoom:t&&!t.past?(pinPts(t).length?14:9):6,animate:!reduce,duration:.9};
+  const opts={paddingTopLeft:pad,paddingBottomRight:small?pad:[60,90],maxZoom:t&&!t.past?(pinPts(t).length?14:9):6,animate:!reduce,duration:.9};
   if(reduce)map.fitBounds(b,opts);else map.flyToBounds(b,opts);
 };
+/* airport labels: when two would overlap, keep the busier airport's; zooming in brings the rest back */
+let tags=[];
+const tidyLabels=()=>{const kept=[];tags.forEach(([el])=>{el.style.visibility="";const b=el.getBoundingClientRect();
+  if(view!=="up"&&kept.some(k=>b.left<k.right&&b.right>k.left&&b.top<k.bottom&&b.bottom>k.top))el.style.visibility="hidden";else kept.push(b)})};
+map.on("zoomend resize",()=>requestAnimationFrame(tidyLabels));
 const paint=()=>{
   const c=map.getContainer();c.classList.toggle("fade-on",!!sel);
   c.querySelectorAll(".route,.glow").forEach(p=>p.classList.toggle("on",!!sel&&p.classList.contains("t-"+sel)));
+  c.querySelectorAll(".bed").forEach(p=>p.classList.toggle("on",!!sel&&p.classList.contains("b-"+sel)));
   const fly=sel||(view==="up"&&nx?nx.id:null);
   c.querySelectorAll(".flow").forEach(p=>p.classList.toggle("go",!reduce&&!!fly&&p.classList.contains("t-"+fly)));
   legEl.querySelectorAll("button[data-id]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===sel));
@@ -206,12 +257,12 @@ const detEl=document.getElementById("detail");
 const renderDetail=()=>{
   const t=byId(sel);
   if(!t){detEl.hidden=true;return}
-  detEl.hidden=false;detEl.style.setProperty("--c",t.c);
+  detEl.hidden=false;detEl.style.setProperty("--c",col(t));
   const w=detEl.querySelector(".wrap");
   if(t.past){
-    w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${fmtD(t.start)} – ${fmtD(t.end)} · ${nightsOf(t)} nights · ${tripMi(t).toLocaleString()} miles flown</p></div><div class="acts"><button type="button" class="back" id="back">All 2026 trips</button></div></div>
-    <div class="dgrid"><div class="dcol"><h3>Flights</h3><ol class="days">${t.legs.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join("")}</ol></div>
-    <div class="dcol"><h3>Stay & car</h3>${t.stay||t.car?`<ol class="days">${t.stay?`<li><b>Stay</b><span>${esc(t.stay)}</span></li>`:""}${t.car?`<li><b>Car</b><span>${esc(t.car)}</span></li>`:""}</ol>`:`<p class="empty">Nothing else on record.</p>`}</div></div>`;
+    w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${fmtD(t.start)} – ${fmtD(t.end)} · ${nightsOf(t)} ${nightsOf(t)===1?"night":"nights"}${t.road?" · road trip":` · ${tripMi(t).toLocaleString()} miles flown`}${t.drove?" · drove "+esc(t.drove):""}</p></div><div class="acts"><button type="button" class="back" id="back">${view==="vs"?"Back to both years":`All ${yr(t)} trips`}</button></div></div>
+    <div class="dgrid">${t.legs.length?`<div class="dcol"><h3>Flights</h3><ol class="days">${t.legs.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join("")}</ol></div>`:""}
+    <div class="dcol"><h3>Stay & car</h3>${t.stays||t.stay||t.car?`<ol class="days">${t.stays?t.stays.map(([k,a,b])=>`<li><b>${esc(HOTELS[k].n)}</b><span>${fmtD(a)} – ${fmtD(b)}</span></li>`).join(""):t.stay?`<li><b>Stay</b><span>${esc(t.stay)}</span></li>`:""}${t.car?`<li><b>Car</b><span>${esc(t.car)}</span></li>`:""}</ol>`:`<p class="empty">Nothing else on record.</p>`}</div></div>`;
   }else{
     const plan=t.plan||[],food=t.food||[];
     w.innerHTML=`<div class="dhead"><div><h2>${esc(t.name)}</h2><p class="sub">${t.legs[0][0]} – ${fmtD(t.end)}${t.with?" · "+esc(t.with):""} · Stay: ${esc(t.stay)}${t.drive?` · Drive ${t.to} ⇄ ${esc(t.drive.to)}`:""}</p></div>
@@ -233,23 +284,23 @@ const renderDetail=()=>{
 const select=(id,scroll)=>{
   sel=id;renderDetail();drawPins();paint();frame();
   if(sel&&!reduce)map.getContainer().querySelectorAll(`.route.t-${sel},.glow.t-${sel}`).forEach(p=>{if(!p.getAttribute("stroke-dasharray"))animate(p,"draw",.25)});
-  try{history.replaceState(null,"",sel?"#"+sel:view==="2026"?"#2026":location.pathname)}catch(e){}
+  try{history.replaceState(null,"",sel?"#"+sel:view!=="up"?"#"+view:location.pathname)}catch(e){}
   if(scroll&&sel)document.querySelector(".mapband").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 };
 const pick=(id,scroll)=>select(sel===id?null:id,scroll);
-legEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b===allBtn)select(null);else if(b.dataset.id)pick(b.dataset.id)});
+legEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b===zoomBtn){near=!near;if(sel)select(null);renderLegend();paint();frame()}else if(b===allBtn)select(null);else if(b.dataset.id)pick(b.dataset.id)});
 tripsEl.addEventListener("click",e=>{const c=e.target.closest(".pass");if(c)pick(c.dataset.id,true)});
 tripsEl.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".pass");if(c){e.preventDefault();pick(c.dataset.id,true)}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel)select(null)});
 const segEl=document.querySelector(".seg");
-const setView=(v,keep)=>{view=v;segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));document.body.classList.toggle("yr",v==="2026");
+const setView=(v,keep)=>{view=v;near=v==="2025"||v==="vs";segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));document.body.classList.toggle("yr",v!=="up");
   if(!keep)sel=null;renderStats();renderCards();renderLegend();renderDetail();drawRoutes();drawPins();frame();
-  if(!keep)try{history.replaceState(null,"",v==="2026"?"#2026":location.pathname)}catch(e){}};
+  if(!keep)try{history.replaceState(null,"",v!=="up"?"#"+v:location.pathname)}catch(e){}};
 segEl.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.v!==view)setView(b.dataset.v)});
 
 const h0=location.hash.slice(1),t0=byId(h0);
-if(h0==="2026"||(t0&&t0.past))view="2026";if(t0)sel=h0;
-document.body.classList.toggle("yr",view==="2026");segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+if(["2025","2026","vs"].includes(h0))view=h0;if(t0){sel=h0;view=viewOf(t0)}near=view==="2025"||view==="vs";
+document.body.classList.toggle("yr",view!=="up");segEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
 map.fitBounds(sel?tripBounds(byId(sel)):overBounds(),{padding:fig.clientWidth<560?[24,24]:[60,60],maxZoom:sel&&!byId(sel).past?14:6});
 renderStats();renderCards();renderLegend();renderDetail();drawRoutes();drawPins();
 new ResizeObserver(()=>map.invalidateSize()).observe(fig);
