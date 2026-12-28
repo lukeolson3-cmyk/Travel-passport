@@ -233,7 +233,7 @@ const frame=()=>{
   const t=byId(sel),small=fig.clientWidth<560;
   const b=t?tripBounds(t):overBounds();
   const pad=small?[24,24]:[60,60];
-  const opts={paddingTopLeft:pad,paddingBottomRight:small?pad:[60,90],maxZoom:t&&!t.past?(pinPts(t).length?14:9):6,animate:!reduce,duration:.9};
+  const opts={padding:pad,maxZoom:t&&!t.past?(pinPts(t).length?14:9):6,animate:!reduce,duration:.9};
   if(reduce)map.fitBounds(b,opts);else map.flyToBounds(b,opts);
 };
 /* airport labels: when two would overlap, keep the busier airport's; zooming in brings the rest back */
