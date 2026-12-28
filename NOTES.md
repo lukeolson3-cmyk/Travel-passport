@@ -7,3 +7,4 @@
 
 ## Waiting to publish (on `pending`)
 - Amsterdam & Madeira: trip heading now ends Fri Jan 15 (last publish Dec 28)
+- Amsterdam & Madeira: 22 Lisbon restaurant and bar options (map links use an optional `city` on a food item)

@@ -170,7 +170,7 @@ const drawPins=()=>{
   const t=byId(sel);if(!t||t.past)return;
   (t.food||[]).forEach((f,i)=>{if(!f.ll)return;
     const m=L.marker(ll(f.ll),{icon:numIcon(i+1,t.c),title:f.name,riseOnHover:true})
-      .bindPopup(`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.rating!=null?`<span> · ★ ${f.rating}/10</span>`:""}<br><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener">Open in Google Maps</a>`)
+      .bindPopup(`<b>${esc(f.name)}</b>${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.rating!=null?`<span> · ★ ${f.rating}/10</span>`:""}<br><a href="${mapsUrl(f.name,f.city||t.city)}" target="_blank" rel="noopener">Open in Google Maps</a>`)
       .addTo(pins);pinRefs.set("f"+i,m)});
   const LT=letters(t.plan);(t.plan||[]).forEach((p,i)=>{if(!p.ll)return;
     const m=L.marker(ll(p.ll),{icon:numIcon(LT[i],"#fff"),title:p.title}).bindPopup(`<b>${esc(p.title)}</b><span>${esc(p.day)}${p.note?" · "+esc(p.note):""}</span>`).addTo(pins);pinRefs.set("p"+i,m)});
@@ -219,7 +219,7 @@ const renderDetail=()=>{
       <div class="dgrid">
         ${PCAL.has(t)?`<div class="dcol" style="grid-column:1/-1"><h3>Week at a glance</h3>${PCAL.html(t)}</div>`:""}
         ${plan.length||status(t)!=="past"?`<div class="dcol"><h3>Itinerary</h3>${plan.length?`<ol class="days">${(LT=>plan.map((p,i)=>`<li data-k="p${i}"><b>${LT[i]?LT[i]+" · ":""}${esc(p.day)}${p.time?" · "+esc(p.time):""}</b><span>${esc(p.title||"")}</span>${p.note?`<small>${esc(p.note)}</small>`:""}</li>`).join(""))(letters(plan))}</ol>`:`<p class="empty">No itinerary added yet.</p>`}</div>`:""}
-        <div class="dcol"><h3>Food and drink options</h3>${food.length?`<ol class="food">${food.map((f,i)=>`<li data-k="f${i}"><i class="num">${f.ll?i+1:"•"}</i><div><a href="${mapsUrl(f.name,t.city)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b></a>${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.rating!=null?`<span>★ ${f.rating}/10</span>`:""}${f.note?`<small>${esc(f.note)}</small>`:""}</div></li>`).join("")}</ol>`:`<p class="empty">No spots added yet.</p>`}</div>
+        <div class="dcol"><h3>Food and drink options</h3>${food.length?`<ol class="food">${food.map((f,i)=>`<li data-k="f${i}"><i class="num">${f.ll?i+1:"•"}</i><div><a href="${mapsUrl(f.name,f.city||t.city)}" target="_blank" rel="noopener"><b>${esc(f.name)}</b></a>${f.kind?`<span>${esc(f.kind)}</span>`:""}${f.rating!=null?`<span>★ ${f.rating}/10</span>`:""}${f.note?`<small>${esc(f.note)}</small>`:""}</div></li>`).join("")}</ol>`:`<p class="empty">No spots added yet.</p>`}</div>
       </div>`;
     const cal=w.querySelector(".cal");if(cal)PCAL.wire(cal,t,i=>{const m=pinRefs.get("p"+i);if(m){document.querySelector(".mapband").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});setTimeout(()=>m.openPopup(),400)}});
     w.querySelectorAll("li[data-k]").forEach(li=>{const k=li.dataset.k;
