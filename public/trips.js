@@ -113,6 +113,7 @@ HOTELS: {
   akureyri:{n:"Akureyri Berjaya Hotel",ll:[-18.1000,65.6700],cc:"IS"},
   husafell:{n:"Hotel Húsafell",ll:[-20.8720,64.6990],cc:"IS"},
   edition:{n:"Reykjavík EDITION",ll:[-21.9330,64.1500],cc:"IS"},
+  cpkc:{n:"Crowne Plaza Kansas City Downtown",ll:[-94.5862,39.0976]},
   greenville:{n:"Courtyard Greenville Haywood Mall",ll:[-82.3330,34.8500]},
   ffsa:{n:"Fairfield San Antonio Alamo Plaza",ll:[-98.4855,29.4245]},
   flagstaff:{n:"Residence Inn Flagstaff",ll:[-111.6522,35.1990]},
@@ -213,6 +214,7 @@ PAST: [
   {id:"newark-may",name:"Newark",to:"EWR",start:"2026-05-26",end:"2026-05-28",stays:[["newark","2026-05-27","2026-05-28"]],f:[["2026-05-26","MSP","EWR"],["2026-05-28","EWR","MSP"]],stay:"Renaissance Newark Airport"},
   {id:"reno",name:"Reno",to:"RNO",start:"2026-06-06",end:"2026-06-08",f:[["2026-06-06","MSP","RNO"],["2026-06-08","RNO","MSP"]],car:"Rental car"},
   {id:"iceland",name:"Iceland",to:"KEF",start:"2026-08-27",end:"2026-09-04",stays:[["selfoss","2026-08-28","2026-08-29"],["gerdi","2026-08-29","2026-08-30"],["vik","2026-08-30","2026-08-31"],["akureyri","2026-08-31","2026-09-02"],["husafell","2026-09-02","2026-09-03"],["edition","2026-09-03","2026-09-04"]],f:[["2026-08-27","MSP","KEF"],["2026-09-04","KEF","MSP"]],stay:"Reykjavík EDITION and stops around the island",car:"Rental car"},
+  {id:"kansas-city-26",name:"Kansas City",road:true,start:"2026-11-08",end:"2026-11-09",f:[],stays:[["cpkc","2026-11-08","2026-11-09"]]},
   {id:"greenville",name:"Greenville, SC",to:"GSP",start:"2026-11-16",end:"2026-11-19",stays:[["greenville","2026-11-16","2026-11-19"]],f:[["2026-11-16","MSP","ATL"],["2026-11-16","ATL","GSP"],["2026-11-19","GSP","MSP"]],stay:"Courtyard Greenville",car:"Rental car"}
 ]
 };
