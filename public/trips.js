@@ -162,7 +162,7 @@ TRIPS: [
 /* Trips already taken, oldest first. f: flights as [date, from, to]. stays: [HOTELS key, check-in, check-out].
    road: true = no flights. drove: driving between stops. Only trips that were really flown; cancelled ones stay out. */
 PAST: [
-  {id:"nyc-jan-25",name:"New York",to:"JFK",start:"2025-01-06",end:"2025-01-09",f:[["2025-01-09","JFK","MSP"]],stays:[["tribeca","2025-01-06","2025-01-09"]]},
+  {id:"nyc-jan-25",name:"New York",to:"JFK",start:"2025-01-06",end:"2025-01-09",f:[["2025-01-06","MSP","JFK"],["2025-01-09","JFK","MSP"]],stays:[["tribeca","2025-01-06","2025-01-09"]]},
   {id:"vegas-jan-25",name:"Las Vegas",to:"LAS",start:"2025-01-11",end:"2025-01-14",f:[["2025-01-11","MSP","LAS"],["2025-01-14","LAS","MSP"]]},
   {id:"quad-cities-25",name:"Quad Cities",road:true,start:"2025-01-15",end:"2025-01-16",f:[],stays:[["davenport","2025-01-15","2025-01-16"]]},
   {id:"orlando-25",name:"Orlando",to:"MCO",start:"2025-01-20",end:"2025-01-23",f:[["2025-01-20","MSP","MCO"],["2025-01-23","MCO","MSP"]],stays:[["orlando","2025-01-20","2025-01-23"]]},
