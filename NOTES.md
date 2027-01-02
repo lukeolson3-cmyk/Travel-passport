@@ -6,4 +6,4 @@
 - Data lives in `public/trips.js`. Plans need `date`, `s`/`e` (24h start/end) to show in the week calendar.
 
 ## Waiting to publish (on `pending`)
-- Amsterdam & Madeira: trip heading now ends Fri Jan 15 (last publish Dec 28)
+- Removed the cancelled Amsterdam & Madeira trip, Jan 7–15 (last publish Dec 28). Do NOT merge the Lisbon/Madeira food branches (bh0bg5, 3tw90c)

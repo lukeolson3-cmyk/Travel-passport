@@ -58,10 +58,6 @@ TRIPS: [
      {id:"tonys-ny-pizza",name:"Tony's N.Y. Pizza",kind:"Pizza · 875 Vanderbilt Beach Rd, The Pavilion",rating:6.5,note:"Sun Dec 20, takeout.",ll:[-81.8004,26.2530]},
      {id:"tap42",name:"Tap 42 Craft Kitchen & Bar",kind:"American · 9118 Strada Pl, Mercato",rating:7,note:"Mon Dec 21, dinner.",ll:[-81.7976,26.2526]},
      {id:"m-waterfront",name:"M Waterfront Grille",kind:"Contemporary American · 4300 Gulf Shore Blvd N",rating:7.5,note:"Tue Dec 22, dinner.",ll:[-81.8123,26.1976]}]},
-  {id:"amsterdam-madeira",name:"Amsterdam & Madeira",to:"AMS",c:"#ffd166",start:"2027-01-07",end:"2027-01-15",with:"with Margaret",city:"Amsterdam Netherlands",
-   legs:[["Thu Jan 7","MSP → AMS","3:30 PM – 6:50 AM (+1)","Delta 160"],["Fri Jan 8","AMS → LIS","8:30 AM – 10:30 AM","KLM 1579"],["Sun Jan 10","LIS → FNC","7:00 AM – 8:50 AM","easyJet 7621"],["Thu Jan 14","FNC → AMS","10:20 AM – 3:30 PM","Transavia 6636"],["Fri Jan 15","AMS → MSP","12:50 PM – 3:06 PM","Delta 163"]],
-   segs:[["MSP","AMS"],["AMS","LIS"],["LIS","FNC"],["FNC","AMS"],["AMS","MSP"]],
-   stay:"Memmo Principe Real, Lisbon · Three House Hotel, Funchal · Amsterdam to be booked",car:"Rental car in Madeira",plan:[],food:[]},
   {id:"las-vegas",name:"Las Vegas",to:"LAS",c:"#b9a2ff",start:"2027-02-16",end:"2027-02-20",city:"Las Vegas NV",
    legs:[["Tue Feb 16","MSP → LAS","6:00 AM – 7:36 AM","Delta 2261"],["Sat Feb 20","LAS → MSP","6:30 AM – 11:32 AM","Delta 1282"]],
    stay:"Hotel to be booked",plan:[],food:[]}
